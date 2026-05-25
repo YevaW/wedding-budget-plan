@@ -1,0 +1,2397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1C1917">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Wedding Planner 101">
+<title>Wedding Planner 101</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Zen+Kaku+Gothic+New:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1C1917;--ink2:#3D3835;--stone:#7A736C;--pebble:#A89F98;
+  --linen:#F5F0E8;--paper:#EDE7DC;--washi:#E4DDD3;--white:#FDFAF6;
+  --matcha:#5C7A5C;--matcha-lt:#D4E0D4;--clay:#8C5E4A;--clay-lt:#E8D5CC;
+  --sand:#C4A882;--alert:#9B4519;--alert-lt:#F3DDD4;
+  --shadow:0 1px 12px rgba(28,25,23,0.07);--radius:6px;--radius-lg:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Zen Kaku Gothic New',sans-serif;background:var(--linen);color:var(--ink);min-height:100vh;font-size:14px;}
+
+/* SETUP */
+#setup-screen{position:fixed;inset:0;background:var(--ink);display:flex;align-items:center;justify-content:center;z-index:9999;padding:1rem;}
+.setup-box{background:var(--linen);border-radius:16px;padding:2.5rem 2rem;width:100%;max-width:440px;text-align:center;}
+.setup-logo{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:300;color:var(--ink);letter-spacing:.04em;margin-bottom:2px;}
+.setup-logo em{color:var(--clay);font-style:italic;}
+.setup-num{font-size:13px;letter-spacing:.25em;color:var(--stone);margin-bottom:2rem;}
+.setup-label{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--stone);text-align:left;margin-bottom:5px;}
+.setup-input{width:100%;padding:11px 14px;border:1px solid var(--washi);border-radius:var(--radius);font-size:14px;font-family:'Zen Kaku Gothic New',sans-serif;color:var(--ink);background:var(--white);outline:none;margin-bottom:.9rem;transition:border .15s;}
+.setup-input:focus{border-color:var(--clay);}
+.setup-btn{width:100%;padding:12px;background:var(--ink);color:var(--linen);border:none;border-radius:var(--radius);font-size:14px;font-family:'Zen Kaku Gothic New',sans-serif;font-weight:500;cursor:pointer;letter-spacing:.04em;transition:.15s;}
+.setup-btn:hover{background:var(--clay);}
+.setup-btn:disabled{opacity:.4;cursor:not-allowed;}
+.setup-divider{display:flex;align-items:center;gap:10px;margin:.9rem 0;color:var(--pebble);font-size:11px;letter-spacing:.06em;}
+.setup-divider::before,.setup-divider::after{content:'';flex:1;height:1px;background:var(--washi);}
+.setup-hint{font-size:12px;color:var(--stone);line-height:1.7;}
+.setup-hint strong{color:var(--clay);}
+/* role picker */
+.role-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:.9rem;}
+.role-btn{padding:14px 10px;border:1.5px solid var(--washi);border-radius:var(--radius-lg);background:var(--white);cursor:pointer;text-align:center;transition:.15s;font-family:'Zen Kaku Gothic New',sans-serif;}
+.role-btn:hover{border-color:var(--clay);background:var(--clay-lt);}
+.role-btn.selected{border-color:var(--clay);background:var(--clay-lt);}
+.role-btn.disabled-role{opacity:.35;cursor:not-allowed;pointer-events:none;}
+.role-emoji{font-size:28px;display:block;margin-bottom:4px;}
+.role-label{font-size:13px;font-weight:500;color:var(--ink);}
+.role-sub{font-size:11px;color:var(--stone);margin-top:2px;}
+.setup-step{display:none;}.setup-step.active{display:block;}
+.setup-error{background:var(--alert-lt);color:var(--alert);border-radius:var(--radius);padding:8px 12px;font-size:12px;margin-bottom:.8rem;display:none;}
+.setup-error.show{display:block;}
+.setup-members-preview{background:var(--paper);border-radius:var(--radius);padding:10px 14px;font-size:12px;color:var(--stone);margin-bottom:.9rem;border:1px solid var(--washi);}
+.setup-members-preview strong{color:var(--clay);}
+
+/* SYNC */
+#sync-pill{display:flex;align-items:center;gap:6px;font-size:11px;padding:4px 10px;border-radius:20px;background:rgba(255,255,255,.08);color:rgba(245,240,232,.7);}
+#sync-dot{width:6px;height:6px;border-radius:50%;background:#666;flex-shrink:0;transition:.3s;}
+#sync-dot.ok{background:#7BAF7B;}
+#sync-dot.connecting{background:var(--sand);animation:blink 1.2s infinite;}
+#sync-dot.err{background:#C0614A;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.2;}}
+
+/* TOPBAR */
+.topbar{background:var(--ink);color:var(--linen);padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:100;gap:12px;border-bottom:1px solid rgba(255,255,255,.05);}
+.topbar-title{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:400;letter-spacing:.06em;white-space:nowrap;}
+.topbar-title em{color:var(--sand);font-style:italic;}
+.topbar-center{display:flex;align-items:center;gap:8px;font-size:11px;color:rgba(245,240,232,.6);flex-wrap:wrap;}
+.topbar-center input[type=date]{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:5px;color:var(--linen);padding:4px 8px;font-size:11px;font-family:'Zen Kaku Gothic New',sans-serif;}
+
+/* LAYOUT */
+.layout{display:flex;height:calc(100vh - 56px);}
+
+/* SIDEBAR */
+.sidebar{width:240px;background:var(--paper);border-right:1px solid var(--washi);padding:1.2rem 0;flex-shrink:0;overflow-y:auto;}
+.sidebar-section{padding:0 .9rem;margin-bottom:1.2rem;}
+.sidebar-label{font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--pebble);margin-bottom:6px;padding:0 .4rem;}
+.nav-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--radius);cursor:pointer;font-size:13px;color:var(--stone);transition:.12s;margin-bottom:1px;}
+.nav-item:hover{background:var(--washi);color:var(--ink);}
+.nav-item.active{background:var(--ink);color:var(--linen);}
+.nav-item .ni-icon{font-size:14px;width:18px;text-align:center;flex-shrink:0;}
+.nav-item .ni-label{flex:1;font-size:13px;}
+.nav-badge{background:var(--clay);color:white;border-radius:8px;font-size:9px;padding:1px 5px;min-width:16px;text-align:center;}
+
+/* SIDEBAR WIDGETS */
+.sw{background:var(--white);border-radius:var(--radius-lg);margin:0 .9rem .8rem;border:1px solid var(--washi);overflow:hidden;}
+.sw-head{padding:10px 12px 6px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;}
+.sw-head-left{display:flex;align-items:center;gap:7px;}
+.sw-icon{font-size:13px;}
+.sw-title{font-size:12px;font-weight:500;color:var(--ink2);}
+.sw-pct{font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:400;color:var(--clay);}
+.sw-body{padding:0 12px 10px;}
+.sw-bar-wrap{height:3px;background:var(--washi);border-radius:2px;margin-bottom:8px;overflow:hidden;}
+.sw-bar-fill{height:100%;border-radius:2px;background:var(--matcha);transition:width .4s;}
+.sw-stats{display:flex;gap:5px;margin-bottom:6px;}
+.sw-stat{flex:1;background:var(--linen);border-radius:5px;padding:5px 6px;text-align:center;}
+.sw-stat .sv{font-family:'Cormorant Garamond',serif;font-size:15px;color:var(--ink);}
+.sw-stat .sl{font-size:8px;color:var(--stone);letter-spacing:.03em;margin-top:1px;}
+.sw-goal{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--stone);margin-bottom:4px;}
+.sw-goal input{width:85px;background:var(--linen);border:1px solid var(--washi);border-radius:4px;padding:3px 6px;font-size:11px;font-family:'Zen Kaku Gothic New',sans-serif;color:var(--ink);outline:none;text-align:right;}
+.sw-goal input:focus{border-color:var(--clay);}
+.sw-alert{display:flex;align-items:flex-start;gap:5px;background:var(--alert-lt);border-radius:5px;padding:5px 7px;font-size:10px;color:var(--alert);line-height:1.5;margin-top:3px;}
+.sw-countdown{text-align:center;padding:10px 12px;}
+.sw-countdown .cdn{font-family:'Cormorant Garamond',serif;font-size:38px;font-weight:300;color:var(--clay);line-height:1;}
+.sw-countdown .cdl{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--stone);margin-top:2px;}
+.room-chip{margin:.2rem .9rem .8rem;background:var(--linen);border-radius:var(--radius);padding:7px 10px;font-size:11px;color:var(--stone);border:1px solid var(--washi);word-break:break-all;}
+.room-chip strong{color:var(--clay);display:block;font-size:9px;text-transform:uppercase;letter-spacing:.1em;margin-bottom:2px;}
+
+/* MAIN */
+.main{flex:1;overflow-y:auto;padding:1.8rem 2rem;}
+.page{display:none;}.page.active{display:block;}
+.page-title{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:300;color:var(--ink);margin-bottom:3px;letter-spacing:.02em;}
+.page-sub{font-size:13px;color:var(--stone);margin-bottom:1.5rem;}
+
+/* CARDS */
+.card{background:var(--white);border-radius:var(--radius-lg);padding:1.2rem 1.4rem;box-shadow:var(--shadow);margin-bottom:.9rem;border:1px solid var(--washi);}
+.card-title{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.12em;color:var(--pebble);margin-bottom:.9rem;}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:1.3rem;}
+.stat-card{background:var(--white);border-radius:var(--radius-lg);padding:1.1rem 1.3rem;box-shadow:var(--shadow);border:1px solid var(--washi);}
+.stat-card .s-val{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:300;color:var(--ink);}
+.stat-card .s-lbl{font-size:11px;color:var(--stone);margin-top:1px;}
+.stat-card .s-bar{height:2px;background:var(--washi);border-radius:2px;margin-top:10px;overflow:hidden;}
+.stat-card .s-bar-fill{height:100%;border-radius:2px;background:var(--clay);transition:width .4s;}
+.prog-wrap{margin-bottom:.9rem;}
+.prog-label{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);margin-bottom:4px;}
+.prog-label span{color:var(--stone);font-size:11px;}
+.prog-bar{height:5px;background:var(--washi);border-radius:3px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:3px;transition:width .4s;}
+.fill-clay{background:var(--clay);}.fill-matcha{background:var(--matcha);}.fill-sand{background:var(--sand);}
+
+/* ── TRELLO BOARD ── */
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;align-items:start;}
+.board-col{background:var(--paper);border-radius:var(--radius-lg);padding:10px;border:1px solid var(--washi);}
+.board-col-title{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--pebble);margin-bottom:8px;padding:2px 4px;display:flex;align-items:center;justify-content:space-between;}
+.board-col-title span{background:var(--washi);border-radius:10px;padding:1px 6px;font-size:9px;}
+
+/* TASK CARD */
+.task-card{background:var(--white);border-radius:var(--radius);padding:10px 11px;margin-bottom:6px;border:1px solid var(--washi);box-shadow:var(--shadow);cursor:pointer;transition:transform .1s,box-shadow .1s;position:relative;}
+.task-card:hover{transform:translateY(-1px);box-shadow:0 3px 16px rgba(28,25,23,0.11);}
+.task-card.done-card{opacity:.55;}
+.task-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;margin-bottom:6px;}
+.task-card-name{font-size:12px;line-height:1.4;color:var(--ink);flex:1;}
+.task-card-name.strikethrough{text-decoration:line-through;color:var(--pebble);}
+.task-card input[type=checkbox]{width:13px;height:13px;accent-color:var(--clay);cursor:pointer;flex-shrink:0;margin-top:2px;}
+.task-card-meta{display:flex;flex-wrap:wrap;gap:4px;align-items:center;}
+.priority-badge{font-size:9px;padding:1px 6px;border-radius:8px;font-weight:500;}
+.prio-urgent{background:var(--alert-lt);color:var(--alert);}
+.prio-normal{background:var(--matcha-lt);color:var(--matcha);}
+.assignee-badge{font-size:9px;padding:1px 8px;border-radius:8px;background:var(--clay-lt);color:var(--clay);font-weight:500;}
+.budget-badge{font-size:9px;padding:1px 6px;border-radius:8px;background:var(--washi);color:var(--stone);}
+.budget-badge.over{background:var(--alert-lt);color:var(--alert);}
+.task-card-actions{display:none;position:absolute;bottom:8px;right:8px;gap:4px;}
+.task-card:hover .task-card-actions{display:flex;}
+.tc-btn{background:var(--linen);border:1px solid var(--washi);border-radius:4px;font-size:10px;padding:2px 6px;cursor:pointer;color:var(--stone);font-family:'Zen Kaku Gothic New',sans-serif;transition:.1s;}
+.tc-btn:hover{background:var(--washi);color:var(--ink);}
+.tc-btn.del:hover{background:var(--alert-lt);color:var(--alert);border-color:var(--alert-lt);}
+
+/* ADD TASK CARD */
+.add-card-btn{width:100%;background:transparent;border:1px dashed var(--washi);border-radius:var(--radius);padding:7px;font-size:12px;color:var(--pebble);cursor:pointer;text-align:left;font-family:'Zen Kaku Gothic New',sans-serif;transition:.1s;}
+.add-card-btn:hover{background:var(--washi);color:var(--ink);}
+.add-card-form{background:var(--white);border-radius:var(--radius);padding:10px;border:1px solid var(--washi);margin-bottom:6px;}
+.add-card-form input,.add-card-form select{width:100%;padding:6px 9px;border:1px solid var(--washi);border-radius:5px;font-size:12px;font-family:'Zen Kaku Gothic New',sans-serif;background:var(--linen);color:var(--ink);outline:none;margin-bottom:5px;}
+.add-card-form input:focus,.add-card-form select:focus{border-color:var(--clay);}
+.add-card-form-row{display:flex;gap:5px;}
+.add-card-form-row input{margin-bottom:0;}
+.add-card-form-btns{display:flex;gap:5px;margin-top:5px;}
+.btn-sm{padding:5px 10px;border-radius:5px;border:none;font-size:11px;font-family:'Zen Kaku Gothic New',sans-serif;font-weight:500;cursor:pointer;transition:.1s;}
+.btn-sm-primary{background:var(--ink);color:var(--linen);}
+.btn-sm-primary:hover{background:var(--clay);}
+.btn-sm-cancel{background:transparent;color:var(--stone);border:1px solid var(--washi);}
+.btn-sm-cancel:hover{background:var(--washi);}
+
+/* TASK EDIT MODAL */
+#task-modal{position:fixed;inset:0;background:rgba(28,25,23,.5);z-index:8000;display:none;align-items:center;justify-content:center;padding:1rem;}
+#task-modal.open{display:flex;}
+.modal-box{background:var(--white);border-radius:var(--radius-lg);padding:1.5rem;width:100%;max-width:460px;box-shadow:0 8px 40px rgba(28,25,23,.15);}
+.modal-title{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:300;margin-bottom:1rem;color:var(--ink);}
+.modal-field{margin-bottom:.8rem;}
+.modal-field label{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--stone);margin-bottom:4px;}
+.modal-field input,.modal-field select,.modal-field textarea{width:100%;padding:8px 10px;border:1px solid var(--washi);border-radius:var(--radius);font-size:13px;font-family:'Zen Kaku Gothic New',sans-serif;background:var(--linen);color:var(--ink);outline:none;transition:border .15s;}
+.modal-field input:focus,.modal-field select:focus,.modal-field textarea:focus{border-color:var(--clay);}
+.modal-field textarea{resize:vertical;min-height:60px;}
+.modal-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.modal-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:1rem;}
+.btn{padding:7px 16px;border-radius:var(--radius);border:none;font-size:12px;font-family:'Zen Kaku Gothic New',sans-serif;font-weight:500;cursor:pointer;transition:.15s;letter-spacing:.03em;}
+.btn-primary{background:var(--ink);color:var(--linen);}.btn-primary:hover{background:var(--clay);}
+.btn-secondary{background:transparent;border:1px solid var(--washi);color:var(--stone);}.btn-secondary:hover{background:var(--washi);}
+
+/* GUESTS */
+.guest-row{display:grid;grid-template-columns:1fr 110px 85px 30px;gap:8px;align-items:center;padding:8px 11px;background:var(--linen);border-radius:var(--radius);margin-bottom:4px;font-size:12px;border:1px solid transparent;}
+.guest-row.header{background:transparent;font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--pebble);font-weight:500;padding-bottom:4px;border:none;}
+.rsvp-badge{padding:2px 8px;border-radius:20px;font-size:10px;text-align:center;}
+.rsvp-hadir{background:var(--matcha-lt);color:var(--matcha);}
+.rsvp-tidak{background:var(--alert-lt);color:var(--alert);}
+.rsvp-belum{background:var(--washi);color:var(--stone);}
+.del-btn{background:none;border:none;cursor:pointer;color:var(--pebble);font-size:12px;padding:2px 3px;border-radius:3px;transition:.1s;}
+.del-btn:hover{color:var(--alert);}
+
+/* VENDOR */
+.vendor-card{background:var(--white);border-radius:var(--radius-lg);padding:.9rem 1.1rem;box-shadow:var(--shadow);margin-bottom:8px;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start;border:1px solid var(--washi);}
+.vendor-name{font-weight:500;font-size:13px;}
+.vendor-cat{font-size:10px;color:var(--pebble);margin-top:2px;text-transform:uppercase;letter-spacing:.07em;}
+.vendor-info{font-size:12px;color:var(--stone);margin-top:3px;}
+.vendor-status{padding:3px 9px;border-radius:20px;font-size:10px;white-space:nowrap;}
+.vs-booked{background:var(--matcha-lt);color:var(--matcha);}
+.vs-nego{background:#F5EDD8;color:#7A5B1A;}
+.vs-hunting{background:var(--alert-lt);color:var(--alert);}
+
+/* BUDGET */
+.budget-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1.3rem;}
+.b-card{background:var(--white);border-radius:var(--radius-lg);padding:.9rem 1.1rem;box-shadow:var(--shadow);border:1px solid var(--washi);}
+.b-card .bval{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:300;color:var(--ink);}
+.b-card .blbl{font-size:11px;color:var(--stone);margin-top:2px;}
+.b-card.danger .bval{color:var(--alert);}
+.b-card.ok .bval{color:var(--matcha);}
+.spend-row{display:grid;grid-template-columns:1fr 95px 105px 60px 30px;gap:8px;align-items:center;padding:8px 11px;background:var(--linen);border-radius:var(--radius);margin-bottom:4px;font-size:12px;border:1px solid transparent;}
+.spend-row.header{background:transparent;font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--pebble);padding-bottom:4px;border:none;}
+.cat-pill{padding:2px 7px;border-radius:20px;font-size:10px;}
+.cat-akad{background:#EAE8F8;color:#4B44A0;}
+.cat-resepsi{background:var(--matcha-lt);color:var(--matcha);}
+.cat-rumah{background:var(--alert-lt);color:var(--alert);}
+.cat-lainnya{background:var(--washi);color:var(--stone);}
+
+/* OVERSPEND ALERT */
+.over-alert{display:flex;align-items:flex-start;gap:8px;background:var(--alert-lt);border:1px solid rgba(155,69,25,.2);border-radius:var(--radius);padding:10px 12px;margin-bottom:8px;font-size:12px;color:var(--alert);line-height:1.5;}
+
+/* FORMS */
+.add-form{background:var(--linen);border-radius:var(--radius-lg);padding:.9rem 1.1rem;margin-top:.9rem;border:1px solid var(--washi);}
+.add-form-title{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.1em;color:var(--pebble);margin-bottom:8px;}
+.form-row{display:flex;gap:7px;flex-wrap:wrap;}
+.form-row input,.form-row select{padding:7px 10px;border:1px solid var(--washi);border-radius:var(--radius);font-size:12px;font-family:'Zen Kaku Gothic New',sans-serif;background:var(--white);color:var(--ink);outline:none;flex:1;min-width:110px;transition:border .15s;}
+.form-row input:focus,.form-row select:focus{border-color:var(--clay);}
+
+/* PIE CHART */
+.pie-wrap{display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;}
+.pie-legend{display:flex;flex-direction:column;gap:7px;}
+.pie-legend-item{display:flex;align-items:center;gap:7px;font-size:12px;}
+.pie-legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.pie-over-label{font-size:10px;color:var(--alert);margin-top:2px;}
+
+/* SECTION GRID */
+.section-grid{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--ink);color:var(--linen);padding:9px 16px;border-radius:var(--radius-lg);font-size:12px;z-index:9999;opacity:0;transition:opacity .3s;pointer-events:none;}
+.toast.show{opacity:1;}
+
+@media(max-width:760px){
+  .sidebar{display:none;}.section-grid{grid-template-columns:1fr;}
+  .budget-summary{grid-template-columns:1fr 1fr;}.topbar-center{display:none;}
+  .guest-row{grid-template-columns:1fr 75px 30px;}.spend-row{grid-template-columns:1fr 85px 30px;}
+  .board{grid-template-columns:1fr;}
+}
+::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--washi);border-radius:2px;}
+
+/* CRM */
+.crm-status{display:inline-flex;align-items:center;padding:2px 9px;border-radius:20px;font-size:10px;font-weight:500;white-space:nowrap;cursor:pointer;border:none;font-family:'Zen Kaku Gothic New',sans-serif;transition:.1s;}
+.crm-Pending{background:var(--washi);color:var(--stone);}
+.crm-OnProgress{background:#E3EDFF;color:#1D4ED8;}
+.crm-Delayed{background:#FEF3C7;color:#B45309;}
+.crm-Finished{background:var(--matcha-lt);color:var(--matcha);}
+.crm-Cancelled{background:var(--alert-lt);color:var(--alert);}
+.contacted-chip{display:inline-flex;align-items:center;gap:3px;padding:2px 9px;border-radius:20px;font-size:10px;cursor:pointer;border:none;font-family:'Zen Kaku Gothic New',sans-serif;font-weight:500;transition:.1s;}
+.contacted-yes{background:var(--matcha-lt);color:var(--matcha);}
+.contacted-no{background:var(--washi);color:var(--stone);}
+.action-btns{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px;}
+.action-btn{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:5px;font-size:11px;font-family:'Zen Kaku Gothic New',sans-serif;font-weight:500;text-decoration:none;border:1px solid var(--washi);cursor:pointer;transition:.12s;color:var(--stone);background:var(--linen);}
+.action-btn:hover{background:var(--washi);color:var(--ink);}
+.action-btn.meet:hover{background:#E3EDFF;border-color:#1D4ED8;color:#1D4ED8;}
+.action-btn.email:hover{background:var(--clay-lt);border-color:var(--clay);color:var(--clay);}
+.action-btn.phone:hover{background:var(--matcha-lt);border-color:var(--matcha);color:var(--matcha);}
+.crm-card{background:var(--white);border-radius:var(--radius-lg);padding:1rem 1.1rem;box-shadow:var(--shadow);margin-bottom:8px;border:1px solid var(--washi);}
+.crm-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:6px;}
+.crm-card-name{font-weight:500;font-size:14px;color:var(--ink);}
+.crm-card-cat{font-size:10px;color:var(--pebble);text-transform:uppercase;letter-spacing:.07em;margin-top:2px;}
+.crm-card-badges{display:flex;gap:5px;align-items:center;flex-wrap:wrap;flex-shrink:0;}
+.crm-card-info{font-size:12px;color:var(--stone);display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px;}
+.crm-card-footer{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px solid var(--washi);}
+.filter-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem;align-items:center;}
+.filter-chip{padding:4px 12px;border-radius:20px;border:1px solid var(--washi);background:var(--white);font-size:11px;font-family:'Zen Kaku Gothic New',sans-serif;color:var(--stone);cursor:pointer;transition:.1s;}
+.filter-chip:hover{border-color:var(--clay);color:var(--ink);}
+.filter-chip.active{background:var(--ink);color:var(--linen);border-color:var(--ink);}
+#vendor-modal,#contact-modal{position:fixed;inset:0;background:rgba(28,25,23,.5);z-index:8000;display:none;align-items:center;justify-content:center;padding:1rem;}
+#vendor-modal.open,#contact-modal.open{display:flex;}
+
+/* OPTIONS PLANNER */
+.option-group-card{background:var(--white);border-radius:var(--radius-lg);padding:1.1rem 1.2rem;box-shadow:var(--shadow);margin-bottom:1rem;border:1px solid var(--washi);}
+.option-group-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;gap:10px;flex-wrap:wrap;}
+.option-group-label{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:300;color:var(--ink);}
+.option-group-meta{font-size:11px;color:var(--stone);margin-top:2px;}
+.option-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:var(--radius);margin-bottom:5px;border:1.5px solid var(--washi);background:var(--linen);transition:.15s;}
+.option-item:hover{border-color:var(--clay);}
+.option-item.is-recommended{border-color:var(--matcha);background:var(--matcha-lt);}
+.option-item.is-selected{border-color:var(--clay);background:var(--clay-lt);}
+.option-item-name{font-weight:500;font-size:13px;color:var(--ink);}
+.option-item-price{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:300;color:var(--ink);white-space:nowrap;}
+.opt-badges{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px;}
+.badge-rec{background:var(--matcha-lt);color:var(--matcha);font-size:9px;padding:1px 7px;border-radius:10px;font-weight:500;border:1px solid rgba(92,122,92,.2);}
+.badge-sel{background:var(--clay-lt);color:var(--clay);font-size:9px;padding:1px 7px;border-radius:10px;font-weight:500;border:1px solid rgba(140,94,74,.2);}
+.badge-over-rec{background:#FEF3C7;color:#B45309;font-size:9px;padding:1px 7px;border-radius:10px;}
+.optimizer-bar{background:var(--ink);color:var(--linen);border-radius:var(--radius-lg);padding:1.2rem 1.5rem;margin-bottom:1.5rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;}
+.opt-stat-val{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:300;}
+.opt-stat-lbl{font-size:10px;color:rgba(245,240,232,.55);letter-spacing:.05em;margin-top:1px;}
+.opt-pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:10px;font-weight:500;margin-top:5px;}
+.opt-within{background:var(--matcha);color:white;}
+.opt-over{background:var(--alert);color:white;}
+.opt-neutral{background:rgba(255,255,255,.12);color:rgba(245,240,232,.7);}
+/* LINK BADGES */
+.link-badge{display:inline-flex;align-items:center;gap:3px;font-size:9px;padding:2px 7px;border-radius:8px;font-weight:500;margin-top:2px;white-space:nowrap;}
+.link-vendor{background:#EAE8F8;color:#4B44A0;}
+.link-contact{background:var(--clay-lt);color:var(--clay);}
+.linked-section{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;padding-top:5px;border-top:1px dashed var(--washi);}
+.linked-section-label{font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--pebble);width:100%;margin-bottom:2px;}
+
+/* SEARCH OVERLAY */
+#search-overlay{position:fixed;inset:0;background:rgba(28,25,23,.6);z-index:9500;display:none;align-items:flex-start;justify-content:center;padding-top:80px;}
+#search-overlay.open{display:flex;}
+.search-box{background:var(--white);border-radius:var(--radius-lg);width:100%;max-width:560px;box-shadow:0 8px 40px rgba(28,25,23,.2);overflow:hidden;}
+.search-input-wrap{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--washi);}
+.search-input-wrap input{flex:1;border:none;outline:none;font-size:15px;font-family:'Zen Kaku Gothic New',sans-serif;background:transparent;color:var(--ink);}
+.search-results{max-height:360px;overflow-y:auto;}
+.search-result{display:flex;align-items:center;gap:10px;padding:10px 16px;cursor:pointer;font-size:13px;border-bottom:1px solid var(--washi);}
+.search-result:hover{background:var(--linen);}
+.search-result:last-child{border-bottom:none;}
+.search-result-icon{font-size:16px;flex-shrink:0;}
+.search-result-name{font-weight:500;flex:1;}
+.search-result-meta{font-size:11px;color:var(--stone);text-align:right;}
+.search-empty{padding:2rem;text-align:center;font-size:13px;color:var(--pebble);}
+.search-hint{padding:8px 16px;font-size:10px;color:var(--pebble);display:flex;justify-content:space-between;border-top:1px solid var(--washi);}
+
+/* DUE DATE BADGES */
+.due-badge{font-size:9px;padding:1px 6px;border-radius:8px;}
+.due-ok{background:var(--matcha-lt);color:var(--matcha);}
+.due-soon{background:#FEF3C7;color:#B45309;}
+.due-overdue{background:var(--alert-lt);color:var(--alert);}
+
+/* EXPORT BAR */
+.export-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem;}
+.export-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border:1px solid var(--washi);border-radius:20px;background:var(--white);font-size:11px;font-family:'Zen Kaku Gothic New',sans-serif;color:var(--stone);cursor:pointer;transition:.12s;}
+.export-btn:hover{border-color:var(--clay);color:var(--clay);background:var(--clay-lt);}
+
+/* KEYBOARD SHORTCUT POPUP */
+#shortcuts-popup{position:fixed;inset:0;background:rgba(28,25,23,.5);z-index:9500;display:none;align-items:center;justify-content:center;}
+#shortcuts-popup.open{display:flex;}
+.shortcuts-box{background:var(--white);border-radius:var(--radius-lg);padding:1.5rem;width:100%;max-width:380px;box-shadow:0 8px 40px rgba(28,25,23,.15);}
+.shortcut-row{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--washi);font-size:13px;}
+.shortcut-row:last-child{border-bottom:none;}
+.kbd{background:var(--paper);border:1px solid var(--washi);border-radius:4px;padding:2px 7px;font-size:11px;font-family:monospace;}
+
+/* PRINT STYLES */
+@media print{
+  #setup-screen,.topbar,.sidebar,.toast,#task-modal,#vendor-modal,#contact-modal,#search-overlay,#shortcuts-popup,.task-card-actions,.add-card-btn,.add-form,.del-btn,.filter-bar,.export-bar,.sw-alert,button{display:none!important;}
+  .layout{height:auto;display:block;}
+  .main{overflow:visible;padding:.5rem;}
+  .page{display:block!important;}
+  .board{display:block;}
+  .board-col{break-inside:avoid;margin-bottom:.8rem;border:1px solid #ccc;padding:.5rem;}
+  .task-card{border:1px solid #ddd;break-inside:avoid;}
+  body{font-size:11px;}
+}
+</style>
+</head>
+<body>
+
+<!-- SETUP -->
+<div id="setup-screen">
+  <div class="setup-box">
+    <div class="setup-logo">Wedding Planner <em>101</em></div>
+    <div class="setup-num">— shared · real-time —</div>
+
+    <!-- Step 1: Room code -->
+    <div class="setup-step active" id="step-room">
+      <div class="setup-label">Room code</div>
+      <input class="setup-input" id="setup-room" placeholder="e.g. pinpin-panpan-2028" maxlength="40"
+        onkeydown="if(event.key==='Enter')checkRoom()">
+      <div class="setup-error" id="room-error"></div>
+      <button class="setup-btn" onclick="checkRoom()">Continue →</button>
+      <div class="setup-divider">how it works</div>
+      <div class="setup-hint">You and your partner each open this app and enter the <strong>same room code</strong>. Each person picks their own role. Max 2 people per room.</div>
+    </div>
+
+    <!-- Step 2: Pick role -->
+    <div class="setup-step" id="step-role">
+      <div class="setup-label" style="margin-bottom:.7rem">Who are you?</div>
+      <div class="setup-members-preview" id="room-members-preview"></div>
+      <div class="role-row">
+        <div class="role-btn" id="role-groom" onclick="selectRole('groom')">
+          <span class="role-emoji">🤵</span>
+          <div class="role-label">Groom</div>
+          <div class="role-sub" id="role-groom-sub">Available</div>
+        </div>
+        <div class="role-btn" id="role-bride" onclick="selectRole('bride')">
+          <span class="role-emoji">👰</span>
+          <div class="role-label">Bride</div>
+          <div class="role-sub" id="role-bride-sub">Available</div>
+        </div>
+      </div>
+      <div class="setup-error" id="role-error"></div>
+
+      <!-- Step 2b: Enter name after role selected -->
+      <div id="name-entry" style="display:none">
+        <div class="setup-label">Your name</div>
+        <input class="setup-input" id="setup-name" placeholder="e.g. Pinpin" maxlength="30"
+          onkeydown="if(event.key==='Enter')enterApp()">
+        <button class="setup-btn" onclick="enterApp()">Enter Room →</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Full error screen -->
+    <div class="setup-step" id="step-full">
+      <div style="font-size:48px;text-align:center;margin-bottom:1rem">🚫</div>
+      <div style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:300;text-align:center;margin-bottom:.5rem;color:var(--ink)">Room is full</div>
+      <div style="font-size:13px;color:var(--stone);text-align:center;line-height:1.7;margin-bottom:1.5rem">This room already has 2 members. Please use a different room code or ask your partner to share their room code with you.</div>
+      <button class="setup-btn" onclick="goBackToRoom()">← Try another room</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- SEARCH OVERLAY -->
+<div id="search-overlay" onclick="if(event.target===this)closeSearch()">
+  <div class="search-box">
+    <div class="search-input-wrap">
+      <span style="font-size:16px">🔍</span>
+      <input type="text" id="search-input" placeholder="Search tasks, vendors, guests, contacts…" oninput="doSearch(this.value)" autocomplete="off">
+      <button onclick="closeSearch()" style="background:none;border:none;cursor:pointer;color:var(--stone);font-size:18px;line-height:1">✕</button>
+    </div>
+    <div class="search-results" id="search-results"><div class="search-empty">Start typing to search everything…</div></div>
+    <div class="search-hint"><span>Tasks · Vendors · Guests · Contacts</span><span><span class="kbd">/</span> open &nbsp; <span class="kbd">Esc</span> close</span></div>
+  </div>
+</div>
+
+<!-- KEYBOARD SHORTCUTS POPUP -->
+<div id="shortcuts-popup" onclick="if(event.target===this)closeShortcuts()">
+  <div class="shortcuts-box">
+    <div style="font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:300;margin-bottom:1rem">Keyboard Shortcuts</div>
+    <div class="shortcut-row"><span>Open search</span><span class="kbd">/</span></div>
+    <div class="shortcut-row"><span>Close overlay / modal</span><span class="kbd">Esc</span></div>
+    <div class="shortcut-row"><span>Show this popup</span><span class="kbd">?</span></div>
+    <div class="shortcut-row"><span>Go to Dashboard</span><span class="kbd">G D</span></div>
+    <div class="shortcut-row"><span>Go to Guests</span><span class="kbd">G G</span></div>
+    <div class="shortcut-row"><span>Go to Vendors</span><span class="kbd">G V</span></div>
+    <div class="shortcut-row"><span>Go to Budget</span><span class="kbd">G B</span></div>
+    <div style="margin-top:1rem;text-align:right"><button class="btn btn-secondary" onclick="closeShortcuts()">Close</button></div>
+  </div>
+</div>
+
+<!-- TASK EDIT MODAL -->
+<div id="task-modal">
+  <div class="modal-box">
+    <div class="modal-title">Edit Task</div>
+    <div class="modal-field">
+      <label>Task name</label>
+      <input type="text" id="modal-name">
+    </div>
+    <div class="modal-row">
+      <div class="modal-field">
+        <label>Assigned to</label>
+        <select id="modal-assignee">
+          <option value="">Unassigned</option>
+        </select>
+      </div>
+      <div class="modal-field">
+        <label>Priority</label>
+        <select id="modal-priority">
+          <option value="normal">Normal</option>
+          <option value="urgent">Urgent</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-row">
+      <div class="modal-field">
+        <label>Budget (Rp)</label>
+        <input type="number" id="modal-budget" placeholder="0">
+      </div>
+      <div class="modal-field">
+        <label>Actual spend (Rp)</label>
+        <input type="number" id="modal-actual" placeholder="0">
+      </div>
+    </div>
+    <div class="modal-row">
+      <div class="modal-field">
+        <label>Due date</label>
+        <input type="date" id="modal-duedate">
+      </div>
+      <div class="modal-field">
+        <label>Notes</label>
+        <textarea id="modal-notes" placeholder="Any notes..."></textarea>
+      </div>
+    </div>
+    <div class="modal-row">
+      <div class="modal-field">
+        <label>Linked Vendor</label>
+        <select id="modal-vendor-link"><option value="">No vendor linked</option></select>
+      </div>
+      <div class="modal-field">
+        <label>Linked Contact</label>
+        <select id="modal-contact-link"><option value="">No contact linked</option></select>
+      </div>
+    </div>
+    <div class="modal-btns">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveModal()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- VENDOR EDIT MODAL -->
+<div id="vendor-modal">
+  <div class="modal-box" style="max-width:520px">
+    <div class="modal-title">Edit Vendor / Contact</div>
+    <div class="modal-row">
+      <div class="modal-field"><label>Name</label><input type="text" id="vm-name"></div>
+      <div class="modal-field"><label>Category</label>
+        <select id="vm-cat"><option>Catering</option><option>Photographer</option><option>Videographer</option><option>Decoration</option><option>MUA</option><option>Attire</option><option>Venue</option><option>MC / Entertainment</option><option>Invitations</option><option>Souvenirs</option><option>Other</option></select>
+      </div>
+    </div>
+    <div class="modal-row">
+      <div class="modal-field"><label>Phone / WhatsApp</label><input type="tel" id="vm-phone" placeholder="+62..."></div>
+      <div class="modal-field"><label>Email</label><input type="email" id="vm-email" placeholder="vendor@email.com"></div>
+    </div>
+    <div class="modal-field"><label>Google Meet URL (optional — leave blank to open a new meeting)</label><input type="url" id="vm-meet" placeholder="https://meet.google.com/xxx-xxxx-xxx"></div>
+    <div class="modal-row">
+      <div class="modal-field"><label>Price (Rp)</label><input type="number" id="vm-price" placeholder="0"></div>
+      <div class="modal-field"><label>Booking Status</label>
+        <select id="vm-bstatus"><option value="hunting">Still Searching</option><option value="nego">Negotiating</option><option value="booked">Booked</option></select>
+      </div>
+    </div>
+    <div class="modal-row">
+      <div class="modal-field"><label>CRM Status</label>
+        <select id="vm-crmstatus"><option value="Pending">Pending</option><option value="On Progress">On Progress</option><option value="Delayed">Delayed</option><option value="Finished">Finished</option><option value="Cancelled">Cancelled</option></select>
+      </div>
+      <div class="modal-field"><label>Contacted?</label>
+        <select id="vm-contacted"><option value="no">Not yet</option><option value="yes">Yes, contacted</option></select>
+      </div>
+    </div>
+    <div class="modal-field"><label>Notes</label><textarea id="vm-notes" placeholder="Notes about this vendor..."></textarea></div>
+    <div class="modal-btns">
+      <button class="btn btn-secondary" onclick="closeVendorModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveVendorModal()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONTACT EDIT MODAL -->
+<div id="contact-modal">
+  <div class="modal-box" style="max-width:500px">
+    <div class="modal-title">Edit Contact</div>
+    <div class="modal-row">
+      <div class="modal-field"><label>Name</label><input type="text" id="cm-name"></div>
+      <div class="modal-field"><label>Role / Company</label><input type="text" id="cm-role"></div>
+    </div>
+    <div class="modal-row">
+      <div class="modal-field"><label>Phone / WhatsApp</label><input type="tel" id="cm-phone" placeholder="+62..."></div>
+      <div class="modal-field"><label>Email</label><input type="email" id="cm-email" placeholder="contact@email.com"></div>
+    </div>
+    <div class="modal-field"><label>Google Meet URL (optional)</label><input type="url" id="cm-meet" placeholder="https://meet.google.com/xxx-xxxx-xxx"></div>
+    <div class="modal-field"><label>Linked Vendor</label><select id="cm-vendor"><option value="">No vendor linked</option></select></div>
+    <div class="modal-row">
+      <div class="modal-field"><label>CRM Status</label>
+        <select id="cm-crmstatus"><option value="Pending">Pending</option><option value="On Progress">On Progress</option><option value="Delayed">Delayed</option><option value="Finished">Finished</option><option value="Cancelled">Cancelled</option></select>
+      </div>
+      <div class="modal-field"><label>Contacted?</label>
+        <select id="cm-contacted"><option value="no">Not yet</option><option value="yes">Yes, contacted</option></select>
+      </div>
+    </div>
+    <div class="modal-field"><label>Notes</label><textarea id="cm-notes" placeholder="Notes..."></textarea></div>
+    <div class="modal-btns">
+      <button class="btn btn-secondary" onclick="closeContactModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveContactModal()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none;">
+<div class="topbar">
+  <div class="topbar-title">Wedding Planner <em>101</em></div>
+  <div class="topbar-center">
+    <span>Akad:</span><input type="date" id="akadDateTop" onchange="saveDates()">
+    <span style="margin-left:5px">Reception:</span><input type="date" id="resepsiDateTop" onchange="saveDates()">
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <button onclick="openSearch()" title="Search (/ key)" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:5px;color:rgba(245,240,232,.7);padding:4px 10px;font-size:11px;font-family:'Zen Kaku Gothic New',sans-serif;cursor:pointer;display:flex;align-items:center;gap:5px;transition:.15s;" onmouseover="this.style.background='rgba(255,255,255,.15)'" onmouseout="this.style.background='rgba(255,255,255,.08)'">🔍 <span style="letter-spacing:.03em">Search</span> <span style="opacity:.5;font-size:9px">/</span></button>
+    <span id="partner-chip" style="font-size:11px;color:rgba(245,240,232,.6);white-space:nowrap;">Waiting for partner...</span>
+    <div id="sync-pill">
+      <div id="sync-dot" class="connecting"></div>
+      <span id="sync-label">Connecting...</span>
+    </div>
+  </div>
+</div>
+
+<div class="layout">
+<div class="sidebar">
+  <div class="sw" style="margin:.9rem .9rem .6rem;">
+    <div class="sw-countdown">
+      <div class="cdn" id="cdDays">—</div>
+      <div class="cdl">days to the Akad</div>
+    </div>
+  </div>
+  <div class="room-chip"><strong>Room</strong><span id="room-display"></span></div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Overview</div>
+    <div class="nav-item active" onclick="showPage('dashboard',this)"><span class="ni-icon">⊞</span><span class="ni-label">Dashboard</span></div>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Preparation</div>
+    <div class="sw" id="sw-akad">
+      <div class="sw-head" onclick="showPage('akad',null)">
+        <div class="sw-head-left"><span class="sw-icon">🕌</span><span class="sw-title">Akad Ceremony</span></div>
+        <span class="sw-pct" id="sw-pct-akad">0%</span>
+      </div>
+      <div class="sw-body">
+        <div class="sw-bar-wrap"><div class="sw-bar-fill" id="sw-bar-akad" style="width:0%"></div></div>
+        <div class="sw-stats">
+          <div class="sw-stat"><div class="sv" id="sw-done-akad">0</div><div class="sl">Done</div></div>
+          <div class="sw-stat"><div class="sv" id="sw-left-akad">0</div><div class="sl">Left</div></div>
+          <div class="sw-stat"><div class="sv" id="sw-bgt-akad">—</div><div class="sl">Budget</div></div>
+          <div class="sw-stat"><div class="sv" id="sw-spent-akad">—</div><div class="sl">Spent</div></div>
+        </div>
+        <div id="alert-akad"></div>
+      </div>
+    </div>
+
+    <div class="sw" id="sw-resepsi">
+      <div class="sw-head" onclick="showPage('resepsi',null)">
+        <div class="sw-head-left"><span class="sw-icon">🎊</span><span class="sw-title">Reception</span></div>
+        <span class="sw-pct" id="sw-pct-resepsi">0%</span>
+      </div>
+      <div class="sw-body">
+        <div class="sw-bar-wrap"><div class="sw-bar-fill" id="sw-bar-resepsi" style="width:0%;background:var(--sand)"></div></div>
+        <div class="sw-stats">
+          <div class="sw-stat"><div class="sv" id="sw-done-resepsi">0</div><div class="sl">Done</div></div>
+          <div class="sw-stat"><div class="sv" id="sw-left-resepsi">0</div><div class="sl">Left</div></div>
+          <div class="sw-stat"><div class="sv" id="sw-bgt-resepsi">—</div><div class="sl">Budget</div></div>
+          <div class="sw-stat"><div class="sv" id="sw-spent-resepsi">—</div><div class="sl">Spent</div></div>
+        </div>
+        <div id="alert-resepsi"></div>
+      </div>
+    </div>
+
+    <div class="sw" id="sw-rumah">
+      <div class="sw-head" onclick="showPage('rumah',null)">
+        <div class="sw-head-left"><span class="sw-icon">🏡</span><span class="sw-title">Home Prep</span></div>
+        <span class="sw-pct" id="sw-pct-rumah">0%</span>
+      </div>
+      <div class="sw-body">
+        <div class="sw-bar-wrap"><div class="sw-bar-fill" id="sw-bar-rumah" style="width:0%;background:var(--clay)"></div></div>
+        <div class="sw-stats">
+          <div class="sw-stat"><div class="sv" id="sw-done-rumah">0</div><div class="sl">Done</div></div>
+          <div class="sw-stat"><div class="sv" id="sw-left-rumah">0</div><div class="sl">Left</div></div>
+          <div class="sw-stat"><div class="sv" id="sw-bgt-rumah">—</div><div class="sl">Budget</div></div>
+          <div class="sw-stat"><div class="sv" id="sw-spent-rumah">—</div><div class="sl">Spent</div></div>
+        </div>
+        <div id="alert-rumah"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Management</div>
+    <div class="nav-item" onclick="showPage('tamu',this)"><span class="ni-icon">👥</span><span class="ni-label">Guests</span><span class="nav-badge" id="badge-tamu">0</span></div>
+    <div class="nav-item" onclick="showPage('vendor',this)"><span class="ni-icon">🏪</span><span class="ni-label">Vendors</span><span class="nav-badge" id="badge-vendor">0</span></div>
+    <div class="nav-item" onclick="showPage('contacts',this)"><span class="ni-icon">📋</span><span class="ni-label">Contacts CRM</span><span class="nav-badge" id="badge-contacts">0</span></div>
+    <div class="nav-item" onclick="showPage('options',this)"><span class="ni-icon">⚡</span><span class="ni-label">Options Planner</span></div>
+    <div class="nav-item" onclick="showPage('budget',this)"><span class="ni-icon">◈</span><span class="ni-label">Budget</span></div>
+  </div>
+  <div class="sidebar-section">
+    <div class="nav-item" onclick="leaveRoom()" style="font-size:12px;"><span class="ni-icon">↩</span><span class="ni-label">Switch room</span></div>
+  </div>
+</div><!-- /sidebar -->
+
+<div class="main">
+
+  <!-- DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div class="page-title">Welcome, <span id="dash-name" style="color:var(--clay);font-style:italic;font-family:'Cormorant Garamond',serif"></span></div>
+    <div class="page-sub">Everything in one place — synced with your partner in real time.</div>
+    <div class="export-bar">
+      <button class="export-btn" onclick="exportJSON()">💾 Backup data</button>
+      <button class="export-btn" onclick="importJSON()">📂 Restore backup</button>
+      <button class="export-btn" onclick="exportGuestCSV()">📋 Export guest list (CSV)</button>
+      <button class="export-btn" onclick="window.print()">🖨️ Print checklist</button>
+      <button class="export-btn" onclick="openShortcuts()" style="margin-left:auto">⌨️ Shortcuts</button>
+    </div>
+    <div class="stat-grid" id="dash-stats"></div>
+    <div class="section-grid">
+      <div>
+        <div class="card"><div class="card-title">Checklist Progress</div><div id="dash-progress"></div></div>
+        <div class="card"><div class="card-title">Tasks by Assignee</div><div id="dash-assignee"></div></div>
+      </div>
+      <div>
+        <div class="card"><div class="card-title">Budget Summary</div><div id="dash-budget"></div></div>
+        <div class="card"><div class="card-title">Guest Status</div><div id="dash-tamu"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AKAD -->
+  <div class="page" id="page-akad">
+    <div class="page-title">Akad Ceremony 🕌</div>
+    <div class="page-sub">Tasks, budget & spending — click any card to edit details</div>
+    <div id="board-akad"></div>
+  </div>
+
+  <!-- RESEPSI -->
+  <div class="page" id="page-resepsi">
+    <div class="page-title">Reception 🎊</div>
+    <div class="page-sub">Tasks, budget & spending — click any card to edit details</div>
+    <div id="board-resepsi"></div>
+  </div>
+
+  <!-- RUMAH -->
+  <div class="page" id="page-rumah">
+    <div class="page-title">Home Preparation 🏡</div>
+    <div class="page-sub">Tasks, budget & spending — click any card to edit details</div>
+    <div id="board-rumah"></div>
+  </div>
+
+  <!-- TAMU -->
+  <div class="page" id="page-tamu">
+    <div class="page-title">Guest List 👥</div>
+    <div class="page-sub">Manage your guest list and RSVP status</div>
+    <div class="stat-grid" id="tamu-stats"></div>
+    <div class="card">
+      <div class="guest-row header"><div>Name</div><div>Side</div><div>RSVP</div><div></div></div>
+      <div id="guest-list"></div>
+      <div class="add-form">
+        <div class="add-form-title">Add Guest</div>
+        <div class="form-row">
+          <input type="text" id="new-guest-name" placeholder="Guest name">
+          <select id="new-guest-pihak"><option>Groom's Side</option><option>Bride's Side</option><option>Both</option></select>
+          <select id="new-guest-rsvp"><option value="belum">Awaiting RSVP</option><option value="hadir">Attending</option><option value="tidak">Not Attending</option></select>
+          <button class="btn btn-primary" onclick="addGuest()">+ Add</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VENDOR -->
+  <div class="page" id="page-vendor">
+    <div class="page-title">Vendor List 🏪</div>
+    <div class="page-sub">Vendors, service providers — click Edit to update contact details, status, and meeting links</div>
+    <div class="filter-bar">
+      <span style="font-size:11px;color:var(--stone);margin-right:2px">Filter:</span>
+      <button class="filter-chip active" onclick="filterVendors('All',this)">All</button>
+      <button class="filter-chip" onclick="filterVendors('Pending',this)">Pending</button>
+      <button class="filter-chip" onclick="filterVendors('On Progress',this)">On Progress</button>
+      <button class="filter-chip" onclick="filterVendors('Delayed',this)">Delayed</button>
+      <button class="filter-chip" onclick="filterVendors('Finished',this)">Finished</button>
+      <button class="filter-chip" onclick="filterVendors('Cancelled',this)">Cancelled</button>
+    </div>
+    <div id="vendor-list"></div>
+    <div class="add-form">
+      <div class="add-form-title">Add Vendor</div>
+      <div class="form-row">
+        <input type="text" id="v-name" placeholder="Vendor name" style="flex:1.5">
+        <select id="v-cat"><option>Catering</option><option>Photographer</option><option>Videographer</option><option>Decoration</option><option>MUA</option><option>Attire</option><option>Venue</option><option>MC / Entertainment</option><option>Invitations</option><option>Souvenirs</option><option>Other</option></select>
+        <input type="tel" id="v-contact" placeholder="Phone / WhatsApp">
+        <input type="email" id="v-email" placeholder="Email">
+        <input type="number" id="v-price" placeholder="Price (Rp)">
+        <select id="v-status"><option value="hunting">Still Searching</option><option value="nego">Negotiating</option><option value="booked">Booked</option></select>
+        <button class="btn btn-primary" onclick="addVendor()">+ Add</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OPTIONS PLANNER -->
+  <div class="page" id="page-options">
+    <div class="page-title">Options Planner ⚡</div>
+    <div class="page-sub">Add multiple alternatives per item — the optimizer highlights the cheapest combination. You can always choose something else.</div>
+    <div id="optimizer-bar"></div>
+    <div id="option-groups"></div>
+    <div class="add-form">
+      <div class="add-form-title">Add Option Group</div>
+      <div class="form-row">
+        <input type="text" id="og-label" placeholder="Group name (e.g. Akad Venue, Housing, Catering)" style="flex:2">
+        <select id="og-cat">
+          <option value="akad">🕌 Akad</option>
+          <option value="resepsi">🎊 Reception</option>
+          <option value="rumah">🏡 Home</option>
+          <option value="other">📦 Other</option>
+        </select>
+        <input type="number" id="og-budget" placeholder="Max budget (Rp)">
+        <button class="btn btn-primary" onclick="addOptionGroup()">+ Add Group</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTACTS CRM -->
+  <div class="page" id="page-contacts">
+    <div class="page-title">Contacts & CRM 📋</div>
+    <div class="page-sub">Track all contacts, follow-ups, and communication status</div>
+    <div class="stat-grid" id="contacts-stats"></div>
+    <div class="filter-bar">
+      <span style="font-size:11px;color:var(--stone);margin-right:2px">Filter:</span>
+      <button class="filter-chip active" onclick="filterContacts('All',this)">All</button>
+      <button class="filter-chip" onclick="filterContacts('Pending',this)">Pending</button>
+      <button class="filter-chip" onclick="filterContacts('On Progress',this)">On Progress</button>
+      <button class="filter-chip" onclick="filterContacts('Delayed',this)">Delayed</button>
+      <button class="filter-chip" onclick="filterContacts('Finished',this)">Finished</button>
+      <button class="filter-chip" onclick="filterContacts('Cancelled',this)">Cancelled</button>
+    </div>
+    <div id="contacts-list"></div>
+    <div class="add-form">
+      <div class="add-form-title">Add Contact</div>
+      <div class="form-row">
+        <input type="text" id="ct-name" placeholder="Full name" style="flex:1.5">
+        <input type="text" id="ct-role" placeholder="Role / Company">
+        <input type="tel" id="ct-phone" placeholder="Phone / WhatsApp">
+        <input type="email" id="ct-email" placeholder="Email">
+        <input type="url" id="ct-meet" placeholder="Meet URL (optional)">
+        <select id="ct-status">
+          <option value="Pending">Pending</option>
+          <option value="On Progress">On Progress</option>
+          <option value="Delayed">Delayed</option>
+          <option value="Finished">Finished</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
+        <button class="btn btn-primary" onclick="addContact()">+ Add</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BUDGET -->
+  <div class="page" id="page-budget">
+    <div class="page-title">Budget & Spending ◈</div>
+    <div class="page-sub">Track your budget and all expenses — task budgets roll up automatically</div>
+    <div class="budget-summary" id="budget-summary"></div>
+    <div id="budget-overspend-alerts"></div>
+    <div class="section-grid" style="margin-bottom:.9rem">
+      <div class="card">
+        <div class="card-title">Spending by Category</div>
+        <div class="pie-wrap">
+          <canvas id="pie-chart" width="140" height="140" style="flex-shrink:0"></canvas>
+          <div class="pie-legend" id="pie-legend"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Category Progress vs Budget</div>
+        <div id="budget-by-cat"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Task Budget Details &nbsp;<span style="font-weight:400;color:var(--stone);text-transform:none;letter-spacing:0;font-size:11px">auto-synced from planning boards · click ✏️ to edit a task</span></div>
+      <div id="task-budget-details"></div>
+    </div>
+    <div class="card" style="margin-bottom:.9rem">
+      <div class="card-title">Options Planner — Chosen Costs &nbsp;<span style="font-weight:400;color:var(--stone);text-transform:none;letter-spacing:0;font-size:11px">from your final choices in each board</span></div>
+      <div id="options-budget-details"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Manual Expenses</div>
+      <div class="spend-row header"><div>Description</div><div>Category</div><div>Amount</div><div>Status</div><div></div></div>
+      <div id="spend-list"></div>
+      <div class="add-form" style="margin-top:10px">
+        <div class="add-form-title">Add Expense</div>
+        <div class="form-row">
+          <input type="text" id="sp-desc" placeholder="Description">
+          <select id="sp-cat"><option value="akad">Akad</option><option value="resepsi">Reception</option><option value="rumah">Home</option><option value="lainnya">Other</option></select>
+          <input type="number" id="sp-amount" placeholder="Amount (Rp)">
+          <select id="sp-status"><option value="lunas">Paid</option><option value="dp">Deposit</option><option value="belum">Unpaid</option></select>
+          <button class="btn btn-primary" onclick="addSpend()">+ Add</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+</div><!-- /layout -->
+</div><!-- /app -->
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script>
+// ── FIREBASE ──────────────────────────────────────────────────────────────────
+const FB_CONFIG={
+  apiKey:"AIzaSyAe4wxiwcboDZeHkYN5KwqRH1NlyHR6dOQ",
+  authDomain:"wedding-plan-ed5bb.firebaseapp.com",
+  databaseURL:"https://wedding-plan-ed5bb-default-rtdb.firebaseio.com",
+  projectId:"wedding-plan-ed5bb",
+  storageBucket:"wedding-plan-ed5bb.firebasestorage.app",
+  messagingSenderId:"89726319494",
+  appId:"1:89726319494:web:7c66cada4b95d99ab84a07",
+  measurementId:"G-NX1S8FF8M2"
+};
+
+// ── VERSION ───────────────────────────────────────────────────────────────────
+const APP_VERSION = '1.1.0';
+
+// ── DEFAULT TASKS ─────────────────────────────────────────────────────────────
+const DEFAULT_TASKS={
+  akad:[
+    {g:'Documents & Administration',items:['Register at KUA / civil registry','Prepare copies of ID, family card, birth certificate','Introduction letter from local authority (RT/RW)','Marriage book & dowry ready']},
+    {g:'Ceremony & Equipment',items:['Confirm officiant / marriage guardian','Prepare dowry / mahr','Akad ring purchased','Akad attire (couple & family)','Prayer mat & sarong prepared']},
+    {g:'Venue & Decoration',items:['Confirm akad location','Akad stage decoration','Photographer & videographer for akad']},
+    {g:'Guests & Catering',items:['Akad guest list prepared','Akad invitations printed / sent','Catering for akad guests']},
+  ],
+  resepsi:[
+    {g:'Venue & Vendors',items:['Reception venue booked','Catering confirmed','Photographer & videographer for reception','MC & entertainment','Decoration & florist']},
+    {g:'Attire & Appearance',items:['Wedding attire (akad + reception)','MUA booked','Family matching attire','Accessories & jewelry']},
+    {g:'Invitations & Souvenirs',items:['Design & print invitations','Send invitations (30 days before)','Souvenirs ordered','Envelopes & family hampers']},
+    {g:'Wedding Day Details',items:['Rehearsal / procession coordination','Schedule & rundown for the day','Transportation for couple & family','Bridal bouquet']},
+  ],
+  rumah:[
+    {g:'Finding a Home',items:['Decide on preferred area / location','Set budget for buying / renting','Survey at least 3–5 options','Sign contract / mortgage agreement']},
+    {g:'Furniture & Furnishings',items:['List priority furniture needs','Buy mattress & bed frame','Wardrobe / closet','Kitchen appliances (stove, fridge, etc.)','Sofa & living room furniture']},
+    {g:'Kitchen & Bedroom Essentials',items:['Cookware & dining utensils','Bathroom essentials','Bedding set & pillows','Washing machine']},
+    {g:'Admin & Utilities',items:['Set up internet / wifi','Set up TV / antenna','Update domicile / ID address','Share new address with family']},
+  ],
+};
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let ST={
+  tasks:{akad:{},resepsi:{},rumah:{}}, // keyed by taskId: {name,group,done,urgent,assignee,budget,actual,notes,tab,order}
+  dates:{akad:'',resepsi:''},
+  guests:[],vendors:[],spends:[],contacts:[],optionGroups:[],
+  totalBudget:0,
+  members:{me:'',partner:''}
+};
+let db,roomRef,myName,partnerName,roomId,myRole;
+let modalCtx=null; // {tab, taskId}
+
+// ── UTILS ─────────────────────────────────────────────────────────────────────
+const fmt=n=>Number(n).toLocaleString('id-ID');
+const fmtM=n=>{const v=Number(n);if(v>=1e9)return(v/1e9).toFixed(1)+'B';if(v>=1e6)return(v/1e6).toFixed(1)+'M';if(v>=1e3)return(v/1e3).toFixed(0)+'K';return v.toFixed(0);}
+const daysUntil=d=>{if(!d)return null;const a=new Date(d),b=new Date();a.setHours(0,0,0,0);b.setHours(0,0,0,0);return Math.round((a-b)/86400000);};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800);}
+function setSyncStatus(s){
+  const dot=document.getElementById('sync-dot'),lbl=document.getElementById('sync-label');
+  dot.className='';
+  if(s==='ok'){dot.classList.add('ok');lbl.textContent='Synced ✓';}
+  else if(s==='connecting'){dot.classList.add('connecting');lbl.textContent='Connecting...';}
+  else{dot.classList.add('err');lbl.textContent='Offline';}
+}
+
+// ── SETUP ─────────────────────────────────────────────────────────────────────
+let _roomCheckData=null; // holds room snapshot while user picks role
+
+function showStep(id){
+  document.querySelectorAll('.setup-step').forEach(el=>el.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function showRoomError(msg){
+  const el=document.getElementById('room-error');el.textContent=msg;el.classList.add('show');
+}
+function showRoleError(msg){
+  const el=document.getElementById('role-error');el.textContent=msg;el.classList.add('show');
+}
+function goBackToRoom(){
+  document.getElementById('room-error').classList.remove('show');
+  document.getElementById('role-error').classList.remove('show');
+  document.getElementById('name-entry').style.display='none';
+  showStep('step-room');
+}
+
+function checkRoom(){
+  const room=document.getElementById('setup-room').value.trim().toLowerCase().replace(/\s+/g,'-');
+  if(!room){showRoomError('Please enter a room code.');return;}
+  roomId=room;
+  // Read current room state from Firebase first
+  if(!firebase.apps.length)firebase.initializeApp(FB_CONFIG);
+  db=firebase.database();
+  db.ref('rooms2/'+roomId+'/seats').once('value',snap=>{
+    const seats=snap.val()||{};
+    _roomCheckData=seats;
+    const count=Object.keys(seats).length;
+    if(count>=2){showStep('step-full');return;}
+    // Show role picker
+    const groomTaken=!!seats.groom;
+    const brideTaken=!!seats.bride;
+    document.getElementById('role-groom-sub').textContent=groomTaken?seats.groom.name+' (taken)':'Available';
+    document.getElementById('role-bride-sub').textContent=brideTaken?seats.bride.name+' (taken)':'Available';
+    if(groomTaken){document.getElementById('role-groom').classList.add('disabled-role');}
+    else{document.getElementById('role-groom').classList.remove('disabled-role');}
+    if(brideTaken){document.getElementById('role-bride').classList.add('disabled-role');}
+    else{document.getElementById('role-bride').classList.remove('disabled-role');}
+    // Room members preview
+    const taken=Object.values(seats);
+    if(taken.length){
+      document.getElementById('room-members-preview').innerHTML='Already in this room: '+taken.map(s=>`<strong>${s.name}</strong> (${s.role})`).join(', ');
+    } else {
+      document.getElementById('room-members-preview').textContent='This room is empty — you will be the first person in.';
+    }
+    showStep('step-role');
+  },err=>{showRoomError('Could not connect to Firebase: '+err.message);});
+}
+
+let _selectedRole=null;
+function selectRole(role){
+  const seats=_roomCheckData||{};
+  if(seats[role]){showRoleError('That role is already taken. Please pick the other one.');return;}
+  _selectedRole=role;
+  document.getElementById('role-groom').classList.toggle('selected',role==='groom');
+  document.getElementById('role-bride').classList.toggle('selected',role==='bride');
+  document.getElementById('role-error').classList.remove('show');
+  document.getElementById('name-entry').style.display='block';
+  document.getElementById('setup-name').focus();
+}
+
+function enterApp(){
+  const name=document.getElementById('setup-name').value.trim();
+  if(!name){document.getElementById('role-error').textContent='Please enter your name.';document.getElementById('role-error').classList.add('show');return;}
+  if(!_selectedRole){showRoleError('Please choose Bride or Groom first.');return;}
+  myName=name;myRole=_selectedRole;
+  // Derive partner info from seats
+  const seats=_roomCheckData||{};
+  const otherRole=_selectedRole==='groom'?'bride':'groom';
+  partnerName=seats[otherRole]?seats[otherRole].name:'';
+  localStorage.setItem('wp_name',name);
+  localStorage.setItem('wp_role',_selectedRole);
+  localStorage.setItem('wp_room',roomId);
+  if(partnerName)localStorage.setItem('wp_partner',partnerName);
+  bootApp();
+}
+
+function leaveRoom(){
+  if(!confirm('Leave this room?'))return;
+  // Remove self from seats
+  if(db&&roomId&&myRole){
+    db.ref('rooms2/'+roomId+'/seats/'+myRole).remove();
+  }
+  localStorage.removeItem('wp_name');localStorage.removeItem('wp_role');
+  localStorage.removeItem('wp_partner');localStorage.removeItem('wp_room');
+  location.reload();
+}
+
+// ── FIREBASE BOOT ─────────────────────────────────────────────────────────────
+function bootApp(){
+  document.getElementById('setup-screen').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.getElementById('dash-name').textContent=myName+' ('+myRole+')';
+  document.getElementById('room-display').textContent=roomId;
+  try{
+    if(!firebase.apps.length)firebase.initializeApp(FB_CONFIG);
+    db=firebase.database();
+
+    // Register seat
+    const seatRef=db.ref('rooms2/'+roomId+'/seats/'+myRole);
+    seatRef.set({name:myName,role:myRole});
+
+    // Watch seats for partner joining
+    db.ref('rooms2/'+roomId+'/seats').on('value',snap=>{
+      const seats=snap.val()||{};
+      const otherRole=myRole==='groom'?'bride':'groom';
+      if(seats[otherRole]){
+        partnerName=seats[otherRole].name;
+        localStorage.setItem('wp_partner',partnerName);
+      }
+      populateAssigneeDropdowns();
+      // update topbar name chip
+      document.getElementById('dash-name').textContent=myName;
+      const chip=document.getElementById('partner-chip');
+      if(chip)chip.textContent=partnerName?'🔗 '+partnerName:'Waiting for partner...';
+    });
+
+    roomRef=db.ref('rooms2/'+roomId+'/data');
+    setSyncStatus('connecting');
+    roomRef.on('value',snap=>{
+      const data=snap.val();
+      if(data){
+        ST=Object.assign({tasks:{akad:{},resepsi:{},rumah:{}},dates:{akad:'',resepsi:''},guests:[],vendors:[],spends:[],contacts:[],optionGroups:[],totalBudget:0},data);
+        if(!ST.tasks)ST.tasks={akad:{},resepsi:{},rumah:{}};
+        ['akad','resepsi','rumah'].forEach(k=>{if(!ST.tasks[k])ST.tasks[k]={};});
+        if(!Array.isArray(ST.guests))ST.guests=[];
+        if(!Array.isArray(ST.vendors))ST.vendors=[];
+        if(!Array.isArray(ST.spends))ST.spends=[];
+        if(!Array.isArray(ST.contacts))ST.contacts=[];
+        if(!Array.isArray(ST.optionGroups))ST.optionGroups=[];
+        ['akad','resepsi','rumah'].forEach(tab=>{
+          if(Object.keys(ST.tasks[tab]).length===0)seedTasks(tab);
+        });
+      } else {
+        ['akad','resepsi','rumah'].forEach(tab=>seedTasks(tab));
+        pushState();
+      }
+      setSyncStatus('ok');
+      renderAll();
+    },err=>{setSyncStatus('err');showToast('Firebase error: '+err.message);});
+    db.ref('.info/connected').on('value',snap=>setSyncStatus(snap.val()?'ok':'connecting'));
+  }catch(e){setSyncStatus('err');showToast('Firebase error: '+e.message);}
+}
+
+function seedTasks(tab){
+  let order=0;
+  DEFAULT_TASKS[tab].forEach(group=>{
+    group.items.forEach(name=>{
+      const id=uid();
+      ST.tasks[tab][id]={id,name,group:group.g,done:false,urgent:false,assignee:'',budget:0,actual:0,notes:'',dueDate:'',tab,order:order++};
+    });
+  });
+}
+
+function pushState(){
+  if(!roomRef)return;
+  roomRef.set(ST).catch(e=>{
+    setSyncStatus('err');
+    showToast('Save failed: '+e.message);
+  });
+}
+
+// ── ASSIGNEE DROPDOWNS ────────────────────────────────────────────────────────
+function getMembers(){return [myName,partnerName].filter(Boolean);}
+function populateAssigneeDropdowns(){
+  const members=getMembers();
+  const modalSel=document.getElementById('modal-assignee');
+  if(modalSel)modalSel.innerHTML='<option value="">Unassigned</option>'+members.map(m=>`<option value="${m}">${m}</option>`).join('');
+}
+
+// ── NAV ───────────────────────────────────────────────────────────────────────
+function showPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const pg=document.getElementById('page-'+id);
+  if(pg)pg.classList.add('active');
+  if(el)el.classList.add('active');
+  ['akad','resepsi','rumah'].forEach(k=>{
+    const sw=document.getElementById('sw-'+k);
+    if(sw)sw.style.outline=k===id?'1.5px solid var(--clay)':'none';
+  });
+}
+
+// ── COUNTDOWN ─────────────────────────────────────────────────────────────────
+function updateCountdown(){
+  const v=daysUntil(ST.dates.akad);
+  const el=document.getElementById('cdDays');
+  if(v===null)el.textContent='—';
+  else if(v<0)el.textContent='✓';
+  else if(v===0)el.textContent='Today!';
+  else el.textContent=v;
+}
+function saveDates(){
+  ST.dates.akad=document.getElementById('akadDateTop').value;
+  ST.dates.resepsi=document.getElementById('resepsiDateTop').value;
+  pushState();
+}
+
+// ── TASK HELPERS ──────────────────────────────────────────────────────────────
+function getTabTasks(tab){
+  return Object.values(ST.tasks[tab]||{}).sort((a,b)=>(a.order||0)-(b.order||0));
+}
+function getGroups(tab){
+  const tasks=getTabTasks(tab);
+  const groups={};
+  tasks.forEach(t=>{
+    if(!groups[t.group])groups[t.group]=[];
+    groups[t.group].push(t);
+  });
+  return groups;
+}
+function getProgress(tab){
+  const tasks=getTabTasks(tab);
+  return{total:tasks.length,done:tasks.filter(t=>t.done).length};
+}
+function getTabBudget(tab){
+  const tasks=getTabTasks(tab);
+  return{
+    budget:tasks.reduce((a,t)=>a+Number(t.budget||0),0),
+    actual:tasks.reduce((a,t)=>a+Number(t.actual||0),0),
+  };
+}
+
+// ── SIDEBAR WIDGETS ───────────────────────────────────────────────────────────
+function renderSidebarWidgets(){
+  ['akad','resepsi','rumah'].forEach(tab=>{
+    const {total,done}=getProgress(tab);
+    const pct=total?Math.round(done/total*100):0;
+    const {budget,actual}=getTabBudget(tab);
+    document.getElementById('sw-pct-'+tab).textContent=pct+'%';
+    document.getElementById('sw-bar-'+tab).style.width=pct+'%';
+    document.getElementById('sw-done-'+tab).textContent=done;
+    document.getElementById('sw-left-'+tab).textContent=total-done;
+    document.getElementById('sw-bgt-'+tab).textContent=budget?fmtM(budget):'—';
+    document.getElementById('sw-spent-'+tab).textContent=actual?fmtM(actual):'—';
+    const alertEl=document.getElementById('alert-'+tab);
+    const alerts=[];
+    if(budget>0&&actual>budget)alerts.push(`⚠ Over budget by Rp ${fmt(actual-budget)}`);
+    else if(budget>0&&actual>budget*0.8)alerts.push(`⚑ ${Math.round(actual/budget*100)}% of budget used`);
+    const urgentLeft=getTabTasks(tab).filter(t=>t.urgent&&!t.done).length;
+    if(urgentLeft>0)alerts.push(`⚑ ${urgentLeft} urgent task(s) pending`);
+    const overdueCount=getTabTasks(tab).filter(t=>!t.done&&t.dueDate&&daysUntil(t.dueDate)<0).length;
+    if(overdueCount>0)alerts.push(`⚠ ${overdueCount} overdue task(s)`);
+    const d=daysUntil(ST.dates.akad);
+    if(pct<30&&d!==null&&d<60&&d>0)alerts.push(`⚠ Only ${d} days left — ${pct}% done!`);
+    alertEl.innerHTML=alerts.map(a=>`<div class="sw-alert"><span>!</span><span>${a}</span></div>`).join('');
+  });
+}
+
+// ── TRELLO BOARD ──────────────────────────────────────────────────────────────
+function renderBoard(tab){
+  const el=document.getElementById('board-'+tab);
+  if(!el)return;
+  const groups=getGroups(tab);
+  const {budget,actual}=getTabBudget(tab);
+
+  // Summary bar
+  const pct2=budget?Math.min(100,Math.round(actual/budget*100)):0;
+  let summary=`<div class="card" style="margin-bottom:.9rem">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:.6rem">
+      <div style="font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:300">
+        ${getProgress(tab).done} <span style="font-size:13px;color:var(--stone)">of ${getProgress(tab).total} done</span>
+      </div>
+      <div style="display:flex;gap:10px;font-size:12px;color:var(--stone)">
+        <span>Budget: <b style="color:var(--ink)">Rp ${fmt(budget)}</b></span>
+        <span>Spent: <b style="color:${actual>budget&&budget>0?'var(--alert)':'var(--ink)'}">Rp ${fmt(actual)}</b></span>
+      </div>
+    </div>
+    ${budget?`<div class="prog-bar"><div class="prog-fill" style="width:${pct2}%;background:${actual>budget?'var(--alert)':'var(--matcha)'}"></div></div>
+    <div style="font-size:10px;color:var(--stone);margin-top:3px;text-align:right">${pct2}% of budget</div>`:'<div style="font-size:11px;color:var(--pebble)">Set budgets on individual task cards to track spending.</div>'}
+  </div>`;
+
+  // Board columns
+  let board='<div class="board">';
+  const groupNames=Object.keys(groups);
+  groupNames.forEach(gname=>{
+    const tasks=groups[gname];
+    const doneCnt=tasks.filter(t=>t.done).length;
+    board+=`<div class="board-col">
+      <div class="board-col-title">${gname} <span>${doneCnt}/${tasks.length}</span></div>`;
+    tasks.forEach(task=>{
+      const isOver=task.budget>0&&task.actual>task.budget;
+      board+=`<div class="task-card${task.done?' done-card':''}" id="tc-${task.id}">
+        <div class="task-card-top">
+          <input type="checkbox" ${task.done?'checked':''} onclick="event.stopPropagation();toggleTask('${tab}','${task.id}')">
+          <div class="task-card-name${task.done?' strikethrough':''}" onclick="openModal('${tab}','${task.id}')">${task.name}</div>
+        </div>
+        <div class="task-card-meta">
+          ${task.urgent?`<span class="priority-badge prio-urgent">urgent</span>`:`<span class="priority-badge prio-normal">normal</span>`}
+          ${task.assignee?`<span class="assignee-badge">${task.assignee}</span>`:''}
+          ${task.budget?`<span class="budget-badge${isOver?' over':''}">Rp ${fmtM(task.actual||0)} / ${fmtM(task.budget)}</span>`:''}
+          ${(()=>{if(!task.dueDate||task.done)return'';const d=daysUntil(task.dueDate);if(d===null)return'';if(d<0)return`<span class="due-badge due-overdue">⚠ ${Math.abs(d)}d overdue</span>`;if(d===0)return`<span class="due-badge due-soon">Due today</span>`;if(d<=7)return`<span class="due-badge due-soon">Due in ${d}d</span>`;return`<span class="due-badge due-ok">Due ${task.dueDate}</span>`;})()}
+          ${task.notes?`<span style="font-size:9px;color:var(--pebble);margin-top:2px;display:block;width:100%">📝 ${task.notes.slice(0,40)}${task.notes.length>40?'…':''}</span>`:''}
+          ${(()=>{const lv=task.vendorId?findVendorByVid(task.vendorId):null;const lc=task.contactId?findContactByCid(task.contactId):null;return(lv||lc)?`<div class="linked-section"><span class="linked-section-label">Linked</span>${lv?`<span class="link-badge link-vendor">🏪 ${lv.name}</span>`:''}${lc?`<span class="link-badge link-contact">👤 ${lc.name}</span>`:''}</div>`:'';})()}
+        </div>
+        <div class="task-card-actions">
+          <button class="tc-btn" onclick="openModal('${tab}','${task.id}')">Edit</button>
+          <button class="tc-btn del" onclick="event.stopPropagation();deleteTask('${tab}','${task.id}')">✕</button>
+        </div>
+      </div>`;
+    });
+    board+=`<div id="add-area-${tab}-${gname.replace(/[^a-z0-9]/gi,'_')}">
+      <button class="add-card-btn" onclick="showAddCard('${tab}','${gname}')">+ Add task</button>
+    </div>`;
+    board+='</div>';
+  });
+  // New group column
+  board+=`<div class="board-col" style="border-style:dashed">
+    <div class="board-col-title">New group</div>
+    <div id="new-group-area-${tab}">
+      <button class="add-card-btn" onclick="showAddGroup('${tab}')">+ Add group</button>
+    </div>
+  </div>`;
+  board+='</div>';
+  el.innerHTML=summary+board+buildCategoryOptionsHTML(tab);
+}
+
+// ── EMBEDDED CATEGORY OPTIONS ─────────────────────────────────────────────────
+function buildCategoryOptionsHTML(tab){
+  if(!Array.isArray(ST.optionGroups))ST.optionGroups=[];
+  runOptimizer();
+  const groups=ST.optionGroups.filter(g=>g.cat===tab);
+  const catLbl={akad:'🕌 Akad Ceremony',resepsi:'🎊 Reception',rumah:'🏡 Home Prep'};
+
+  let groupsHtml='';
+  if(!groups.length){
+    groupsHtml='<div style="padding:10px 0 4px;font-size:12px;color:var(--pebble)">No option groups for this category yet — add one below to compare alternatives.</div>';
+  } else {
+    groupsHtml=groups.map(g=>{
+      const gi=ST.optionGroups.indexOf(g);
+      const items=g.items||[];
+      const recId=g.recommendedId;
+      const selId=g.selectedId;
+      const selItem=items.find(it=>it.id===selId);
+      const prices=items.map(it=>Number(it.price)).filter(p=>p>0);
+      const minPrice=prices.length?Math.min(...prices):0;
+
+      const itemsHtml=items.length?items.map((it,ii)=>{
+        const isRec=it.id===recId;
+        const isSel=it.id===selId;
+        const price=Number(it.price);
+        const extra=minPrice>0&&price>minPrice?price-minPrice:0;
+        let cls='option-item';
+        if(isRec)cls+=' is-recommended';
+        if(isSel)cls+=' is-selected';
+        return `<div class="${cls}">
+          <div style="flex:1;min-width:0">
+            <div class="option-item-name">${it.name}</div>
+            <div class="opt-badges">
+              ${isRec?`<span class="badge-rec">⭐ Cheapest</span>`:''}
+              ${isSel?`<span class="badge-sel">✓ Final choice</span>`:''}
+              ${extra>0?`<span class="badge-over-rec">+Rp ${fmtM(extra)} vs cheapest</span>`:''}
+              ${it.notes?`<span style="font-size:10px;color:var(--stone);font-style:italic">${it.notes}</span>`:''}
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+            <div class="option-item-price">${price?'Rp '+fmtM(price):'—'}</div>
+            <button class="btn-sm ${isSel?'btn-sm-primary':'btn-sm-cancel'}" onclick="selectOption(${gi},'${it.id}')" style="${isSel?'background:var(--clay);color:var(--linen);':''}">
+              ${isSel?'✓ Final choice':'Choose'}
+            </button>
+            <button class="btn-sm btn-sm-cancel" onclick="deleteCatOptionItem(${gi},${ii},'${tab}')">✕</button>
+          </div>
+        </div>`;
+      }).join(''):`<div style="padding:6px 0;font-size:11px;color:var(--pebble)">No alternatives yet.</div>`;
+
+      return `<div style="margin-bottom:1.2rem;padding-bottom:1rem;border-bottom:1px solid var(--washi)">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:6px">
+          <div>
+            <span style="font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:300">${g.label}</span>
+            ${selItem?`<span style="font-size:11px;color:var(--clay);margin-left:8px">→ ${selItem.name}${selItem.price?' (Rp '+fmtM(selItem.price)+')':''}</span>`:''}
+            ${g.budget?`<span style="font-size:10px;color:var(--stone);margin-left:8px">Budget: Rp ${fmt(g.budget)}</span>`:''}
+          </div>
+          <button class="del-btn" onclick="deleteOptionGroup(${gi})">✕ Remove group</button>
+        </div>
+        ${itemsHtml}
+        <div id="cat-oi-form-${gi}" style="margin-top:5px">
+          <button class="add-card-btn" onclick="showOptionItemFormCat(${gi},'${tab}')">+ Add alternative</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  return `<div class="card" style="margin-top:1.2rem">
+    <div class="card-title" style="display:flex;align-items:center;justify-content:space-between">
+      <span>Options ⚡ — ${catLbl[tab]}</span>
+      <a href="#" onclick="event.preventDefault();showPage('options',document.querySelector('.nav-item[onclick*=options]'))" style="font-size:10px;color:var(--clay);text-decoration:none;font-weight:400;letter-spacing:0;text-transform:none">View all categories →</a>
+    </div>
+    ${groupsHtml}
+    <div id="cat-og-form-${tab}">
+      <button class="add-card-btn" onclick="showCatOptionGroupForm('${tab}')">+ Add option group to ${catLbl[tab]}</button>
+    </div>
+  </div>`;
+}
+
+function showCatOptionGroupForm(tab){
+  const catLbl={akad:'Akad',resepsi:'Reception',rumah:'Home'};
+  document.getElementById(`cat-og-form-${tab}`).innerHTML=`
+    <div class="add-card-form">
+      <input type="text" id="cat-og-name-${tab}" placeholder="Group name (e.g. Venue, Catering, MUA)" onkeydown="if(event.key==='Enter')commitCatOptionGroup('${tab}')">
+      <div class="add-card-form-row">
+        <input type="number" id="cat-og-budget-${tab}" placeholder="Max budget (Rp)">
+      </div>
+      <div class="add-card-form-btns">
+        <button class="btn-sm btn-sm-primary" onclick="commitCatOptionGroup('${tab}')">Add Group</button>
+        <button class="btn-sm btn-sm-cancel" onclick="renderBoard('${tab}')">Cancel</button>
+      </div>
+    </div>`;
+  document.getElementById(`cat-og-name-${tab}`).focus();
+}
+
+function commitCatOptionGroup(tab){
+  const label=document.getElementById(`cat-og-name-${tab}`).value.trim();if(!label)return;
+  ST.optionGroups.push({
+    id:uid(),label,cat:tab,
+    budget:Number(document.getElementById(`cat-og-budget-${tab}`).value)||0,
+    items:[],selectedId:null,recommendedId:null
+  });
+  pushState();
+}
+
+function showOptionItemFormCat(gi,tab){
+  const el=document.getElementById(`cat-oi-form-${gi}`);if(!el)return;
+  el.innerHTML=`
+    <div class="add-card-form">
+      <input type="text" id="oi-name-${gi}" placeholder="Option name…" onkeydown="if(event.key==='Enter')commitCatOptionItem(${gi},'${tab}')">
+      <div class="add-card-form-row">
+        <input type="number" id="oi-price-${gi}" placeholder="Price (Rp)" style="flex:1">
+        <input type="text" id="oi-notes-${gi}" placeholder="Notes (location, capacity…)" style="flex:2;margin-left:6px">
+      </div>
+      <div class="add-card-form-btns">
+        <button class="btn-sm btn-sm-primary" onclick="commitCatOptionItem(${gi},'${tab}')">Add</button>
+        <button class="btn-sm btn-sm-cancel" onclick="renderBoard('${tab}')">Cancel</button>
+      </div>
+    </div>`;
+  document.getElementById(`oi-name-${gi}`).focus();
+}
+
+function commitCatOptionItem(gi,tab){
+  const nameEl=document.getElementById(`oi-name-${gi}`);if(!nameEl)return;
+  const name=nameEl.value.trim();if(!name)return;
+  const price=Number(document.getElementById(`oi-price-${gi}`).value)||0;
+  const notes=document.getElementById(`oi-notes-${gi}`).value.trim();
+  if(!Array.isArray(ST.optionGroups[gi].items))ST.optionGroups[gi].items=[];
+  ST.optionGroups[gi].items.push({id:uid(),name,price,notes});
+  pushState();
+}
+
+function deleteCatOptionItem(gi,ii,tab){
+  if(!confirm('Remove this option?'))return;
+  const g=ST.optionGroups[gi];
+  const removedId=g.items[ii].id;
+  g.items.splice(ii,1);
+  if(g.selectedId===removedId)g.selectedId=null;
+  pushState();
+}
+
+function showAddCard(tab,group){
+  const safeGroup=group.replace(/[^a-z0-9]/gi,'_');
+  const areaId='add-area-'+tab+'-'+safeGroup;
+  const members=getMembers();
+  document.getElementById(areaId).innerHTML=`
+    <div class="add-card-form">
+      <input type="text" id="ac-name-${safeGroup}" placeholder="Task name..." onkeydown="if(event.key==='Enter')commitAddCard('${tab}','${group}','${safeGroup}')">
+      <select id="ac-assign-${safeGroup}">
+        <option value="">Unassigned</option>
+        ${members.map(m=>`<option value="${m}">${m}</option>`).join('')}
+      </select>
+      <div class="add-card-form-row">
+        <input type="number" id="ac-budget-${safeGroup}" placeholder="Budget (Rp)" style="margin-right:5px">
+      </div>
+      <div class="add-card-form-btns">
+        <button class="btn-sm btn-sm-primary" onclick="commitAddCard('${tab}','${group}','${safeGroup}')">Add</button>
+        <button class="btn-sm btn-sm-cancel" onclick="renderBoard('${tab}')">Cancel</button>
+      </div>
+    </div>`;
+  document.getElementById('ac-name-'+safeGroup).focus();
+}
+
+function commitAddCard(tab,group,safeGroup){
+  const name=document.getElementById('ac-name-'+safeGroup).value.trim();
+  if(!name)return;
+  const assignee=document.getElementById('ac-assign-'+safeGroup).value;
+  const budget=Number(document.getElementById('ac-budget-'+safeGroup).value)||0;
+  const id=uid();
+  const maxOrder=Math.max(0,...Object.values(ST.tasks[tab]).map(t=>t.order||0));
+  ST.tasks[tab][id]={id,name,group,done:false,urgent:false,assignee,budget,actual:0,notes:'',tab,order:maxOrder+1};
+  pushState();
+}
+
+function showAddGroup(tab){
+  document.getElementById('new-group-area-'+tab).innerHTML=`
+    <div class="add-card-form">
+      <input type="text" id="ng-name-${tab}" placeholder="Group name..." onkeydown="if(event.key==='Enter')commitAddGroup('${tab}')">
+      <div class="add-card-form-btns">
+        <button class="btn-sm btn-sm-primary" onclick="commitAddGroup('${tab}')">Add</button>
+        <button class="btn-sm btn-sm-cancel" onclick="renderBoard('${tab}')">Cancel</button>
+      </div>
+    </div>`;
+  document.getElementById('ng-name-'+tab).focus();
+}
+
+function commitAddGroup(tab){
+  const gname=document.getElementById('ng-name-'+tab).value.trim();
+  if(!gname)return;
+  const id=uid();
+  const maxOrder=Math.max(0,...Object.values(ST.tasks[tab]).map(t=>t.order||0));
+  ST.tasks[tab][id]={id,name:'First task in '+gname,group:gname,done:false,urgent:false,assignee:'',budget:0,actual:0,notes:'',tab,order:maxOrder+1};
+  pushState();
+}
+
+function toggleTask(tab,taskId){
+  if(ST.tasks[tab][taskId])ST.tasks[tab][taskId].done=!ST.tasks[tab][taskId].done;
+  pushState();
+}
+
+function deleteTask(tab,taskId){
+  if(!confirm('Delete this task?'))return;
+  delete ST.tasks[tab][taskId];
+  pushState();
+}
+
+// ── MODAL ─────────────────────────────────────────────────────────────────────
+function openModal(tab,taskId){
+  const task=ST.tasks[tab][taskId];
+  if(!task)return;
+  modalCtx={tab,taskId};
+  document.getElementById('modal-name').value=task.name;
+  document.getElementById('modal-priority').value=task.urgent?'urgent':'normal';
+  document.getElementById('modal-budget').value=task.budget||'';
+  document.getElementById('modal-actual').value=task.actual||'';
+  document.getElementById('modal-duedate').value=task.dueDate||'';
+  document.getElementById('modal-notes').value=task.notes||'';
+  // populate assignee
+  const sel=document.getElementById('modal-assignee');
+  sel.innerHTML='<option value="">Unassigned</option>'+getMembers().map(m=>`<option value="${m}">${m}</option>`).join('');
+  sel.value=task.assignee||'';
+  // populate vendor link
+  const vSel=document.getElementById('modal-vendor-link');
+  vSel.innerHTML='<option value="">No vendor linked</option>'+ST.vendors.map((v,i)=>`<option value="${vid(v,i)}">${v.name}${v.cat?' ('+v.cat+')':''}</option>`).join('');
+  vSel.value=task.vendorId||'';
+  // populate contact link
+  const cSel=document.getElementById('modal-contact-link');
+  cSel.innerHTML='<option value="">No contact linked</option>'+ST.contacts.map((c,i)=>`<option value="${cid(c,i)}">${c.name}${c.role?' — '+c.role:''}</option>`).join('');
+  cSel.value=task.contactId||'';
+  document.getElementById('task-modal').classList.add('open');
+}
+
+function closeModal(){
+  document.getElementById('task-modal').classList.remove('open');
+  modalCtx=null;
+}
+
+function saveModal(){
+  if(!modalCtx)return;
+  const {tab,taskId}=modalCtx;
+  const task=ST.tasks[tab][taskId];
+  if(!task)return;
+  task.name=document.getElementById('modal-name').value.trim()||task.name;
+  task.assignee=document.getElementById('modal-assignee').value;
+  task.urgent=document.getElementById('modal-priority').value==='urgent';
+  task.budget=Number(document.getElementById('modal-budget').value)||0;
+  task.actual=Number(document.getElementById('modal-actual').value)||0;
+  task.dueDate=document.getElementById('modal-duedate').value||'';
+  task.notes=document.getElementById('modal-notes').value;
+  task.vendorId=document.getElementById('modal-vendor-link').value||'';
+  task.contactId=document.getElementById('modal-contact-link').value||'';
+  closeModal();
+  pushState();
+}
+
+document.getElementById('task-modal').addEventListener('click',e=>{
+  if(e.target===document.getElementById('task-modal'))closeModal();
+});
+
+// ── GUESTS ────────────────────────────────────────────────────────────────────
+function renderGuests(){
+  const list=document.getElementById('guest-list'),stats=document.getElementById('tamu-stats');
+  if(!list)return;
+  const total=ST.guests.length;
+  const hadir=ST.guests.filter(g=>g.rsvp==='hadir').length;
+  const tidak=ST.guests.filter(g=>g.rsvp==='tidak').length;
+  const belum=ST.guests.filter(g=>g.rsvp==='belum').length;
+  document.getElementById('badge-tamu').textContent=total;
+  stats.innerHTML=`
+    <div class="stat-card"><div class="s-val">${total}</div><div class="s-lbl">Total invited</div></div>
+    <div class="stat-card"><div class="s-val">${hadir}</div><div class="s-lbl">Confirmed attending</div><div class="s-bar"><div class="s-bar-fill" style="width:${total?Math.round(hadir/total*100):0}%;background:var(--matcha)"></div></div></div>
+    <div class="stat-card"><div class="s-val">${tidak}</div><div class="s-lbl">Not attending</div><div class="s-bar"><div class="s-bar-fill" style="width:${total?Math.round(tidak/total*100):0}%;background:var(--alert)"></div></div></div>
+    <div class="stat-card"><div class="s-val">${belum}</div><div class="s-lbl">Awaiting RSVP</div><div class="s-bar"><div class="s-bar-fill" style="width:${total?Math.round(belum/total*100):0}%"></div></div></div>`;
+  if(!ST.guests.length){list.innerHTML='<div style="padding:12px;color:var(--stone);font-size:12px">No guests added yet.</div>';return;}
+  list.innerHTML=ST.guests.map((g,i)=>{
+    const cls={hadir:'rsvp-hadir',tidak:'rsvp-tidak',belum:'rsvp-belum'}[g.rsvp]||'rsvp-belum';
+    const lbl={hadir:'Attending',tidak:'Not Attending',belum:'Pending'}[g.rsvp];
+    return `<div class="guest-row"><div>${g.name}</div><div style="color:var(--stone)">${g.pihak}</div><div><span class="rsvp-badge ${cls}">${lbl}</span></div><div><button class="del-btn" onclick="delGuest(${i})">✕</button></div></div>`;
+  }).join('');
+}
+function addGuest(){
+  const name=document.getElementById('new-guest-name').value.trim();if(!name)return;
+  ST.guests.push({name,pihak:document.getElementById('new-guest-pihak').value,rsvp:document.getElementById('new-guest-rsvp').value});
+  document.getElementById('new-guest-name').value='';pushState();
+}
+function delGuest(i){ST.guests.splice(i,1);pushState();}
+
+// ── LINK HELPERS ──────────────────────────────────────────────────────────────
+function vid(v,i){return v.id||'i'+i;}
+function cid(c,i){return c.id||'i'+i;}
+function findVendorByVid(id){return ST.vendors.find((v,i)=>vid(v,i)===id)||null;}
+function findContactByCid(id){return ST.contacts.find((c,i)=>cid(c,i)===id)||null;}
+function allTasks(){return[...Object.values(ST.tasks.akad||{}),...Object.values(ST.tasks.resepsi||{}),...Object.values(ST.tasks.rumah||{})];}
+
+// ── VENDORS ───────────────────────────────────────────────────────────────────
+let _vendorFilter='All';
+function crmCls(s){const map={'Pending':'crm-Pending','On Progress':'crm-OnProgress','Delayed':'crm-Delayed','Finished':'crm-Finished','Cancelled':'crm-Cancelled'};return map[s]||'crm-Pending';}
+function crmLabel(s){return s||'Pending';}
+function bookingCls(s){return {booked:'vs-booked',nego:'vs-nego',hunting:'vs-hunting'}[s]||'vs-hunting';}
+function bookingLabel(s){return {booked:'Booked',nego:'Negotiating',hunting:'Still Searching'}[s]||s;}
+
+function filterVendors(status,el){
+  _vendorFilter=status;
+  document.querySelectorAll('#page-vendor .filter-chip').forEach(b=>b.classList.remove('active'));
+  if(el)el.classList.add('active');
+  renderVendors();
+}
+
+function renderVendors(){
+  const list=document.getElementById('vendor-list');if(!list)return;
+  document.getElementById('badge-vendor').textContent=ST.vendors.length;
+  const visible=_vendorFilter==='All'?ST.vendors:ST.vendors.filter(v=>(v.crmStatus||'Pending')===_vendorFilter);
+  if(!ST.vendors.length){list.innerHTML='<div style="padding:20px;color:var(--stone);font-size:12px;text-align:center">No vendors added yet.</div>';return;}
+  if(!visible.length){list.innerHTML='<div style="padding:20px;color:var(--stone);font-size:12px;text-align:center">No vendors match this filter.</div>';return;}
+  list.innerHTML=visible.map((v,_)=>{
+    const i=ST.vendors.indexOf(v);
+    const contacted=v.contacted==='yes';
+    const vIdentifier=vid(v,i);
+    const linkedContacts=ST.contacts.filter(c=>c.vendorId===vIdentifier);
+    const linkedTaskList=allTasks().filter(t=>t.vendorId===vIdentifier);
+    return `<div class="crm-card">
+      <div class="crm-card-top">
+        <div>
+          <div class="crm-card-name">${v.name}</div>
+          <div class="crm-card-cat">${v.cat||''}</div>
+        </div>
+        <div class="crm-card-badges">
+          <span class="crm-status ${crmCls(v.crmStatus||'Pending')}" onclick="cycleVendorCrm(${i})" title="Click to cycle status">${crmLabel(v.crmStatus||'Pending')}</span>
+          <button class="contacted-chip ${contacted?'contacted-yes':'contacted-no'}" onclick="toggleVendorContacted(${i})">${contacted?'✓ Contacted':'○ Not contacted'}</button>
+          <span class="vendor-status ${bookingCls(v.status)}">${bookingLabel(v.status)}</span>
+        </div>
+      </div>
+      <div class="crm-card-info">
+        ${v.contact?`<span>📞 <a href="tel:${v.contact}" style="color:inherit;text-decoration:none">${v.contact}</a></span>`:''}
+        ${v.email?`<span>✉️ <a href="mailto:${v.email}" style="color:inherit;text-decoration:none">${v.email}</a></span>`:''}
+        ${v.price?`<span style="color:var(--ink);font-family:'Cormorant Garamond',serif;font-size:14px">Rp ${fmt(v.price)}</span>`:''}
+        ${v.notes?`<span style="font-size:11px;color:var(--pebble);font-style:italic">${v.notes.slice(0,60)}${v.notes.length>60?'…':''}</span>`:''}
+      </div>
+      ${(linkedContacts.length||linkedTaskList.length)?`<div class="linked-section">
+        <span class="linked-section-label">Linked</span>
+        ${linkedContacts.map(c=>`<span class="link-badge link-contact">👤 ${c.name}</span>`).join('')}
+        ${linkedTaskList.map(t=>`<span class="link-badge" style="background:var(--matcha-lt);color:var(--matcha)">📋 ${t.name.slice(0,28)}${t.name.length>28?'…':''}</span>`).join('')}
+      </div>`:''}
+      <div class="crm-card-footer">
+        <div class="action-btns">
+          ${v.contact?`<a class="action-btn phone" href="tel:${v.contact}">📞 Call</a>`:''}
+          ${v.email?`<a class="action-btn email" href="mailto:${v.email}">✉️ Email</a>`:''}
+          <a class="action-btn meet" href="${v.meetUrl||'https://meet.google.com/new'}" target="_blank" rel="noopener">📹 Meet</a>
+          <button class="action-btn" onclick="openVendorModal(${i})">✏️ Edit</button>
+        </div>
+        <button class="del-btn" onclick="delVendor(${i})">✕ Remove</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function cycleVendorCrm(i){
+  const order=['Pending','On Progress','Delayed','Finished','Cancelled'];
+  const cur=ST.vendors[i].crmStatus||'Pending';
+  ST.vendors[i].crmStatus=order[(order.indexOf(cur)+1)%order.length];
+  pushState();
+}
+function toggleVendorContacted(i){
+  ST.vendors[i].contacted=ST.vendors[i].contacted==='yes'?'no':'yes';
+  pushState();
+}
+
+let _vendorEditIdx=null;
+function openVendorModal(i){
+  const v=ST.vendors[i];_vendorEditIdx=i;
+  document.getElementById('vm-name').value=v.name||'';
+  document.getElementById('vm-cat').value=v.cat||'';
+  document.getElementById('vm-phone').value=v.contact||'';
+  document.getElementById('vm-email').value=v.email||'';
+  document.getElementById('vm-meet').value=v.meetUrl||'';
+  document.getElementById('vm-price').value=v.price||'';
+  document.getElementById('vm-bstatus').value=v.status||'hunting';
+  document.getElementById('vm-crmstatus').value=v.crmStatus||'Pending';
+  document.getElementById('vm-contacted').value=v.contacted||'no';
+  document.getElementById('vm-notes').value=v.notes||'';
+  document.getElementById('vendor-modal').classList.add('open');
+}
+function closeVendorModal(){document.getElementById('vendor-modal').classList.remove('open');_vendorEditIdx=null;}
+function saveVendorModal(){
+  if(_vendorEditIdx===null)return;
+  const v=ST.vendors[_vendorEditIdx];
+  v.name=document.getElementById('vm-name').value.trim()||v.name;
+  v.cat=document.getElementById('vm-cat').value;
+  v.contact=document.getElementById('vm-phone').value;
+  v.email=document.getElementById('vm-email').value;
+  v.meetUrl=document.getElementById('vm-meet').value;
+  v.price=document.getElementById('vm-price').value;
+  v.status=document.getElementById('vm-bstatus').value;
+  v.crmStatus=document.getElementById('vm-crmstatus').value;
+  v.contacted=document.getElementById('vm-contacted').value;
+  v.notes=document.getElementById('vm-notes').value;
+  closeVendorModal();pushState();
+}
+document.addEventListener('click',e=>{
+  if(e.target===document.getElementById('vendor-modal'))closeVendorModal();
+  if(e.target===document.getElementById('contact-modal'))closeContactModal();
+});
+
+function addVendor(){
+  const name=document.getElementById('v-name').value.trim();if(!name)return;
+  ST.vendors.push({
+    id:uid(),
+    name,cat:document.getElementById('v-cat').value,
+    contact:document.getElementById('v-contact').value,
+    email:document.getElementById('v-email').value,
+    price:document.getElementById('v-price').value,
+    status:document.getElementById('v-status').value,
+    crmStatus:'Pending',contacted:'no',meetUrl:'',notes:''
+  });
+  document.getElementById('v-name').value='';
+  document.getElementById('v-contact').value='';
+  document.getElementById('v-email').value='';
+  document.getElementById('v-price').value='';
+  pushState();
+}
+function delVendor(i){if(!confirm('Remove this vendor?'))return;ST.vendors.splice(i,1);pushState();}
+
+// ── CONTACTS CRM ──────────────────────────────────────────────────────────────
+let _contactFilter='All';
+function filterContacts(status,el){
+  _contactFilter=status;
+  document.querySelectorAll('#page-contacts .filter-chip').forEach(b=>b.classList.remove('active'));
+  if(el)el.classList.add('active');
+  renderContacts();
+}
+
+function renderContacts(){
+  const list=document.getElementById('contacts-list');if(!list)return;
+  const statsEl=document.getElementById('contacts-stats');
+  const total=ST.contacts.length;
+  document.getElementById('badge-contacts').textContent=total;
+
+  // Stats
+  const counts={Pending:0,'On Progress':0,Delayed:0,Finished:0,Cancelled:0};
+  ST.contacts.forEach(c=>counts[c.crmStatus||'Pending']=(counts[c.crmStatus||'Pending']||0)+1);
+  const contactedCount=ST.contacts.filter(c=>c.contacted==='yes').length;
+  if(statsEl)statsEl.innerHTML=`
+    <div class="stat-card"><div class="s-val">${total}</div><div class="s-lbl">Total contacts</div></div>
+    <div class="stat-card"><div class="s-val">${contactedCount}</div><div class="s-lbl">Contacted</div><div class="s-bar"><div class="s-bar-fill" style="width:${total?Math.round(contactedCount/total*100):0}%;background:var(--matcha)"></div></div></div>
+    <div class="stat-card"><div class="s-val">${counts['On Progress']}</div><div class="s-lbl">On Progress</div></div>
+    <div class="stat-card"><div class="s-val">${counts.Pending}</div><div class="s-lbl">Pending</div></div>`;
+
+  if(!total){list.innerHTML='<div style="padding:2rem;text-align:center;color:var(--pebble);font-size:13px">No contacts yet — add one below.</div>';return;}
+  const visible=_contactFilter==='All'?ST.contacts:ST.contacts.filter(c=>(c.crmStatus||'Pending')===_contactFilter);
+  if(!visible.length){list.innerHTML='<div style="padding:2rem;text-align:center;color:var(--pebble);font-size:13px">No contacts match this filter.</div>';return;}
+
+  list.innerHTML=visible.map(c=>{
+    const i=ST.contacts.indexOf(c);
+    const contacted=c.contacted==='yes';
+    return `<div class="crm-card">
+      <div class="crm-card-top">
+        <div>
+          <div class="crm-card-name">${c.name}</div>
+          ${c.role?`<div class="crm-card-cat">${c.role}</div>`:''}
+        </div>
+        <div class="crm-card-badges">
+          <span class="crm-status ${crmCls(c.crmStatus||'Pending')}" onclick="cycleContactCrm(${i})" title="Click to cycle status">${crmLabel(c.crmStatus||'Pending')}</span>
+          <button class="contacted-chip ${contacted?'contacted-yes':'contacted-no'}" onclick="toggleContactContacted(${i})">${contacted?'✓ Contacted':'○ Not contacted'}</button>
+        </div>
+      </div>
+      <div class="crm-card-info">
+        ${c.phone?`<span>📞 <a href="tel:${c.phone}" style="color:inherit;text-decoration:none">${c.phone}</a></span>`:''}
+        ${c.email?`<span>✉️ <a href="mailto:${c.email}" style="color:inherit;text-decoration:none">${c.email}</a></span>`:''}
+        ${c.notes?`<span style="font-size:11px;color:var(--pebble);font-style:italic">${c.notes.slice(0,80)}${c.notes.length>80?'…':''}</span>`:''}
+        ${(()=>{const lv=c.vendorId?findVendorByVid(c.vendorId):null;return lv?`<span class="link-badge link-vendor" style="font-size:10px;padding:2px 8px">🏪 ${lv.name}${lv.cat?' · '+lv.cat:''}</span>`:''})()}
+      </div>
+      <div class="crm-card-footer">
+        <div class="action-btns">
+          ${c.phone?`<a class="action-btn phone" href="tel:${c.phone}">📞 Call</a>`:''}
+          ${c.email?`<a class="action-btn email" href="mailto:${c.email}">✉️ Email</a>`:''}
+          <a class="action-btn meet" href="${c.meetUrl||'https://meet.google.com/new'}" target="_blank" rel="noopener">📹 Meet</a>
+          <button class="action-btn" onclick="openContactModal(${i})">✏️ Edit</button>
+        </div>
+        <button class="del-btn" onclick="delContact(${i})">✕ Remove</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function cycleContactCrm(i){
+  const order=['Pending','On Progress','Delayed','Finished','Cancelled'];
+  const cur=ST.contacts[i].crmStatus||'Pending';
+  ST.contacts[i].crmStatus=order[(order.indexOf(cur)+1)%order.length];
+  pushState();
+}
+function toggleContactContacted(i){
+  ST.contacts[i].contacted=ST.contacts[i].contacted==='yes'?'no':'yes';
+  pushState();
+}
+
+let _contactEditIdx=null;
+function openContactModal(i){
+  const c=ST.contacts[i];_contactEditIdx=i;
+  document.getElementById('cm-name').value=c.name||'';
+  document.getElementById('cm-role').value=c.role||'';
+  document.getElementById('cm-phone').value=c.phone||'';
+  document.getElementById('cm-email').value=c.email||'';
+  document.getElementById('cm-meet').value=c.meetUrl||'';
+  document.getElementById('cm-crmstatus').value=c.crmStatus||'Pending';
+  document.getElementById('cm-contacted').value=c.contacted||'no';
+  document.getElementById('cm-notes').value=c.notes||'';
+  // populate vendor dropdown
+  const cvSel=document.getElementById('cm-vendor');
+  cvSel.innerHTML='<option value="">No vendor linked</option>'+ST.vendors.map((v,i)=>`<option value="${vid(v,i)}">${v.name}${v.cat?' ('+v.cat+')':''}</option>`).join('');
+  cvSel.value=c.vendorId||'';
+  document.getElementById('contact-modal').classList.add('open');
+}
+function closeContactModal(){document.getElementById('contact-modal').classList.remove('open');_contactEditIdx=null;}
+function saveContactModal(){
+  if(_contactEditIdx===null)return;
+  const c=ST.contacts[_contactEditIdx];
+  c.name=document.getElementById('cm-name').value.trim()||c.name;
+  c.role=document.getElementById('cm-role').value;
+  c.phone=document.getElementById('cm-phone').value;
+  c.email=document.getElementById('cm-email').value;
+  c.meetUrl=document.getElementById('cm-meet').value;
+  c.crmStatus=document.getElementById('cm-crmstatus').value;
+  c.contacted=document.getElementById('cm-contacted').value;
+  c.notes=document.getElementById('cm-notes').value;
+  c.vendorId=document.getElementById('cm-vendor').value||'';
+  closeContactModal();pushState();
+}
+
+function addContact(){
+  const name=document.getElementById('ct-name').value.trim();if(!name)return;
+  ST.contacts.push({
+    id:uid(),name,
+    role:document.getElementById('ct-role').value,
+    phone:document.getElementById('ct-phone').value,
+    email:document.getElementById('ct-email').value,
+    meetUrl:document.getElementById('ct-meet').value,
+    crmStatus:document.getElementById('ct-status').value,
+    contacted:'no',notes:''
+  });
+  ['ct-name','ct-role','ct-phone','ct-email','ct-meet'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('ct-status').value='Pending';
+  pushState();
+}
+function delContact(i){if(!confirm('Remove this contact?'))return;ST.contacts.splice(i,1);pushState();}
+
+// ── BUDGET ────────────────────────────────────────────────────────────────────
+function saveBudget(){
+  ST.totalBudget=Number(document.getElementById('total-budget').value)||0;pushState();
+}
+
+function renderBudget(){
+  const bsEl=document.getElementById('budget-summary');if(!bsEl)return;
+  const totalBgt=ST.totalBudget||0;
+  // sum task budgets + manual spends
+  const taskBgt={
+    akad:getTabBudget('akad'),
+    resepsi:getTabBudget('resepsi'),
+    rumah:getTabBudget('rumah'),
+  };
+  const manualSpend=ST.spends.reduce((a,s)=>a+Number(s.amount),0);
+  const taskActual=taskBgt.akad.actual+taskBgt.resepsi.actual+taskBgt.rumah.actual;
+  const taskBudgetTotal=taskBgt.akad.budget+taskBgt.resepsi.budget+taskBgt.rumah.budget;
+  const totalSpend=taskActual+manualSpend;
+  const lunas=ST.spends.filter(s=>s.status==='lunas').reduce((a,s)=>a+Number(s.amount),0);
+  const sisa=(totalBgt||taskBudgetTotal)-totalSpend;
+
+  bsEl.innerHTML=`
+    <div class="b-card"><div class="bval">Rp ${fmt(totalBgt||taskBudgetTotal)}</div><div class="blbl">${totalBgt?'Total Budget':'Task Budgets'}</div></div>
+    <div class="b-card ${sisa<0?'danger':'ok'}"><div class="bval">Rp ${fmt(Math.abs(sisa))}</div><div class="blbl">${sisa<0?'Over budget':'Remaining'}</div></div>
+    <div class="b-card"><div class="bval">Rp ${fmt(totalSpend)}</div><div class="blbl">Total Spent</div></div>`;
+
+  // Overspend alerts
+  const alertEl=document.getElementById('budget-overspend-alerts');
+  let alertHtml='';
+  ['akad','resepsi','rumah'].forEach(tab=>{
+    const {budget,actual}=taskBgt[tab];
+    if(budget>0&&actual>budget){
+      alertHtml+=`<div class="over-alert">⚠ <span><b>${tab==='akad'?'Akad Ceremony':tab==='resepsi'?'Reception':'Home Prep'}</b> is over budget — spent Rp ${fmt(actual)} of Rp ${fmt(budget)} (${Math.round(actual/budget*100)}%)</span></div>`;
+    }
+  });
+  // Check individual tasks
+  ['akad','resepsi','rumah'].forEach(tab=>{
+    getTabTasks(tab).filter(t=>t.budget>0&&t.actual>t.budget).forEach(t=>{
+      alertHtml+=`<div class="over-alert">⚠ <span>Task <b>"${t.name}"</b> is over budget — Rp ${fmt(t.actual)} spent of Rp ${fmt(t.budget)}</span></div>`;
+    });
+  });
+  alertEl.innerHTML=alertHtml;
+
+  // Pie chart
+  drawPie(taskBgt,manualSpend);
+
+  // Category bars
+  const cats=[
+    {key:'akad',label:'Akad',color:'#5C7A5C'},
+    {key:'resepsi',label:'Reception',color:'#C4A882'},
+    {key:'rumah',label:'Home',color:'#8C5E4A'},
+  ];
+  const maxSpend=Math.max(...cats.map(c=>taskBgt[c.key].actual),manualSpend,1);
+  document.getElementById('budget-by-cat').innerHTML=cats.map(c=>{
+    const {budget,actual}=taskBgt[c.key];
+    const over=budget>0&&actual>budget;
+    return `<div class="prog-wrap">
+      <div class="prog-label"><span>${c.label}</span><span style="${over?'color:var(--alert)':''}">Rp ${fmt(actual)} ${budget?'/ '+fmt(budget):''}</span></div>
+      <div class="prog-bar"><div class="prog-fill" style="width:${Math.round(actual/maxSpend*100)}%;background:${over?'var(--alert)':c.color}"></div></div>
+    </div>`;
+  }).join('')+(manualSpend?`<div class="prog-wrap">
+    <div class="prog-label"><span>Other (manual)</span><span>Rp ${fmt(manualSpend)}</span></div>
+    <div class="prog-bar"><div class="prog-fill" style="width:${Math.round(manualSpend/maxSpend*100)}%;background:var(--pebble)"></div></div>
+  </div>`:'');
+
+  // ── Task budget details (auto from boards) ──
+  const tbdEl=document.getElementById('task-budget-details');
+  if(tbdEl){
+    const catLbl2={akad:'🕌 Akad',resepsi:'🎊 Reception',rumah:'🏡 Home'};
+    const catCls2={akad:'cat-akad',resepsi:'cat-resepsi',rumah:'cat-rumah'};
+    let tbdHtml='',hasRows=false;
+    ['akad','resepsi','rumah'].forEach(tab=>{
+      const tasks=getTabTasks(tab).filter(t=>t.budget>0||t.actual>0);
+      if(!tasks.length)return;
+      hasRows=true;
+      const tb=getTabBudget(tab);
+      const tabOver=tb.budget>0&&tb.actual>tb.budget;
+      tbdHtml+=`<div style="margin-bottom:1rem">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--stone);padding:4px 0;border-bottom:1px solid var(--washi);margin-bottom:4px">
+          <b style="color:var(--ink)">${catLbl2[tab]}</b>
+          <span style="${tabOver?'color:var(--alert)':''}">Budget: Rp ${fmt(tb.budget)} · Spent: Rp ${fmt(tb.actual)}</span>
+        </div>
+        ${tasks.map(t=>{
+          const over=t.budget>0&&t.actual>t.budget;
+          return`<div class="spend-row" style="grid-template-columns:1fr 80px 120px 85px 28px">
+            <div>${t.name}${t.assignee?`<span style="font-size:9px;color:var(--pebble);margin-left:6px">→ ${t.assignee}</span>`:''}</div>
+            <div><span class="cat-pill ${catCls2[tab]}">${catLbl2[tab].replace(/[^ ]+ /,'')}</span></div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:14px;${over?'color:var(--alert)':''}">
+              Rp ${fmt(t.actual||0)}${t.budget?`<span style="font-size:10px;color:var(--stone)"> / ${fmtM(t.budget)}</span>`:''}
+            </div>
+            <div><span class="rsvp-badge ${t.done?'rsvp-hadir':over?'rsvp-tidak':'rsvp-belum'}">${t.done?'Done':over?'Over':'In progress'}</span></div>
+            <div><button class="del-btn" title="Edit task" onclick="openModal('${tab}','${t.id}')">✏️</button></div>
+          </div>`;
+        }).join('')}
+      </div>`;
+    });
+    tbdEl.innerHTML=hasRows?tbdHtml:'<div style="padding:12px;color:var(--stone);font-size:12px">No tasks with budgets set yet. Open any task card on a planning board and set a budget.</div>';
+  }
+
+  // ── Options planner chosen costs ──
+  const obdEl=document.getElementById('options-budget-details');
+  if(obdEl){
+    const catLblOpt={akad:'🕌 Akad',resepsi:'🎊 Reception',rumah:'🏡 Home',other:'📦 Other'};
+    const optGroups=ST.optionGroups||[];
+    runOptimizer();
+    const chosenGroups=optGroups.filter(g=>g.items&&g.items.length>0);
+    if(!chosenGroups.length){
+      obdEl.innerHTML='<div style="padding:12px;color:var(--stone);font-size:12px">No option groups yet — add them in each planning board or in the Options Planner page.</div>';
+    } else {
+      let optTotal=0;
+      obdEl.innerHTML='<div class="spend-row header"><div>Group</div><div>Category</div><div>Chosen option</div><div>Cost</div><div></div></div>'+
+        chosenGroups.map(g=>{
+          const items=g.items||[];
+          const sel=items.find(it=>it.id===g.selectedId)||items.find(it=>it.id===g.recommendedId);
+          const price=sel?Number(sel.price):0;
+          optTotal+=price;
+          const isRec=sel&&sel.id===g.recommendedId&&sel.id!==g.selectedId;
+          const isSel=sel&&sel.id===g.selectedId;
+          return`<div class="spend-row" style="grid-template-columns:1fr 80px 1fr 110px 0px">
+            <div style="font-weight:500">${g.label}</div>
+            <div><span class="cat-pill cat-${g.cat==='rumah'?'rumah':g.cat==='resepsi'?'resepsi':g.cat==='akad'?'akad':'lainnya'}">${(catLblOpt[g.cat]||'').replace(/[^ ]+ /,'')}</span></div>
+            <div style="font-size:11px;color:var(--stone)">${sel?`${sel.name}${isRec?' <span style="color:var(--matcha)">(recommended)</span>':isSel?' <span style="color:var(--clay)">(your choice)</span>':''}`:
+              '<span style="color:var(--pebble)">Nothing chosen — using cheapest</span>'}</div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:14px">${price?'Rp '+fmt(price):'—'}</div>
+            <div></div>
+          </div>`;
+        }).join('')+
+        `<div style="display:flex;justify-content:flex-end;font-size:13px;padding:8px 11px;border-top:1px solid var(--washi);margin-top:4px;color:var(--ink)">
+          Options total: <b style="font-family:'Cormorant Garamond',serif;font-size:16px;margin-left:8px">Rp ${fmt(optTotal)}</b>
+        </div>`;
+    }
+  }
+
+  // Manual spend list
+  const statusCls={lunas:'rsvp-hadir',dp:'rsvp-belum',belum:'rsvp-tidak'};
+  const statusLbl={lunas:'Paid',dp:'Deposit',belum:'Unpaid'};
+  const catCls={akad:'cat-akad',resepsi:'cat-resepsi',rumah:'cat-rumah',lainnya:'cat-lainnya'};
+  const catDisplay={akad:'Akad',resepsi:'Reception',rumah:'Home',lainnya:'Other'};
+  const spEl=document.getElementById('spend-list');
+  if(!ST.spends.length){spEl.innerHTML='<div style="padding:12px;color:var(--stone);font-size:12px">No expenses added yet.</div>';}
+  else{
+    spEl.innerHTML=ST.spends.map((s,i)=>`
+      <div class="spend-row">
+        <div>${s.desc}</div>
+        <div><span class="cat-pill ${catCls[s.cat]||'cat-lainnya'}">${catDisplay[s.cat]||s.cat}</span></div>
+        <div style="font-family:'Cormorant Garamond',serif;font-size:14px">Rp ${fmt(s.amount)}</div>
+        <div><span class="rsvp-badge ${statusCls[s.status]||''}">${statusLbl[s.status]||s.status}</span></div>
+        <div><button class="del-btn" onclick="delSpend(${i})">✕</button></div>
+      </div>`).join('');
+  }
+  const inp=document.getElementById('total-budget');
+  if(inp&&document.activeElement!==inp)inp.value=ST.totalBudget||'';
+}
+
+function addSpend(){
+  const desc=document.getElementById('sp-desc').value.trim();if(!desc)return;
+  ST.spends.push({desc,cat:document.getElementById('sp-cat').value,amount:Number(document.getElementById('sp-amount').value)||0,status:document.getElementById('sp-status').value});
+  document.getElementById('sp-desc').value='';document.getElementById('sp-amount').value='';
+  pushState();
+}
+function delSpend(i){ST.spends.splice(i,1);pushState();}
+
+// ── PIE CHART ─────────────────────────────────────────────────────────────────
+function drawPie(taskBgt,manualSpend){
+  const canvas=document.getElementById('pie-chart');
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  const data=[
+    {label:'Akad',value:taskBgt.akad.actual,color:'#5C7A5C',budget:taskBgt.akad.budget},
+    {label:'Reception',value:taskBgt.resepsi.actual,color:'#C4A882',budget:taskBgt.resepsi.budget},
+    {label:'Home',value:taskBgt.rumah.actual,color:'#8C5E4A',budget:taskBgt.rumah.budget},
+    {label:'Other',value:manualSpend,color:'#A89F98',budget:0},
+  ].filter(d=>d.value>0);
+  const total=data.reduce((a,d)=>a+d.value,0);
+  const W=canvas.width,H=canvas.height,cx=W/2,cy=H/2,r=Math.min(W,H)/2-6;
+  ctx.clearRect(0,0,W,H);
+  if(total===0){
+    ctx.fillStyle='#E4DDD3';ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();
+    document.getElementById('pie-legend').innerHTML='<div style="font-size:12px;color:var(--stone)">No spending recorded yet.</div>';
+    return;
+  }
+  let start=0;
+  data.forEach(d=>{
+    const slice=(d.value/total)*Math.PI*2;
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,start,start+slice);ctx.closePath();
+    ctx.fillStyle=d.color;ctx.fill();
+    start+=slice;
+  });
+  // donut hole
+  ctx.beginPath();ctx.arc(cx,cy,r*0.52,0,Math.PI*2);ctx.fillStyle='#FDFAF6';ctx.fill();
+  // legend
+  const legendEl=document.getElementById('pie-legend');
+  legendEl.innerHTML=data.map(d=>{
+    const pct=Math.round(d.value/total*100);
+    const over=d.budget>0&&d.value>d.budget;
+    return `<div class="pie-legend-item">
+      <div class="pie-legend-dot" style="background:${d.color}"></div>
+      <div>
+        <div>${d.label} — ${pct}%</div>
+        <div style="font-size:11px;color:var(--stone)">Rp ${fmt(d.value)}</div>
+        ${over?`<div class="pie-over-label">⚠ Over budget</div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── OPTIONS PLANNER ───────────────────────────────────────────────────────────
+function runOptimizer(){
+  if(!Array.isArray(ST.optionGroups))return;
+  ST.optionGroups.forEach(g=>{
+    const items=g.items||[];
+    if(!items.length){g.recommendedId=null;return;}
+    const withPrice=items.filter(it=>Number(it.price)>0);
+    const pool=withPrice.length?withPrice:items;
+    g.recommendedId=pool.reduce((a,b)=>Number(a.price)<=Number(b.price)?a:b).id;
+  });
+}
+
+function renderOptions(){
+  const groupsEl=document.getElementById('option-groups');
+  const barEl=document.getElementById('optimizer-bar');
+  if(!groupsEl)return;
+  if(!Array.isArray(ST.optionGroups))ST.optionGroups=[];
+  runOptimizer();
+
+  const totalBudget=ST.totalBudget||0;
+  const recCost=ST.optionGroups.reduce((sum,g)=>{
+    const rec=(g.items||[]).find(it=>it.id===g.recommendedId);
+    return sum+(rec?Number(rec.price):0);
+  },0);
+  const selCost=ST.optionGroups.reduce((sum,g)=>{
+    const items=g.items||[];
+    const sel=items.find(it=>it.id===g.selectedId)||items.find(it=>it.id===g.recommendedId);
+    return sum+(sel?Number(sel.price):0);
+  },0);
+  const surplus=selCost-recCost;
+  const withinBudget=totalBudget>0?recCost<=totalBudget:null;
+
+  if(barEl&&ST.optionGroups.length){
+    barEl.innerHTML=`<div class="optimizer-bar">
+      <div>
+        <div class="opt-stat-val">Rp ${fmtM(recCost)}</div>
+        <div class="opt-stat-lbl">Cheapest possible total</div>
+        ${withinBudget!==null?`<span class="opt-pill ${withinBudget?'opt-within':'opt-over'}">${withinBudget?'Within budget':'Over budget'}</span>`:`<span class="opt-pill opt-neutral">Set total budget to check</span>`}
+      </div>
+      <div>
+        <div class="opt-stat-val">Rp ${fmtM(selCost)}</div>
+        <div class="opt-stat-lbl">Your selected total</div>
+        ${surplus>0?`<span class="opt-pill opt-neutral">+Rp ${fmtM(surplus)} vs cheapest</span>`:surplus<0?`<span class="opt-pill opt-within">Rp ${fmtM(-surplus)} under cheapest</span>`:`<span class="opt-pill opt-within">Optimal choice</span>`}
+      </div>
+      ${totalBudget?`<div>
+        <div class="opt-stat-val">Rp ${fmtM(Math.abs(totalBudget-recCost))}</div>
+        <div class="opt-stat-lbl">${totalBudget>=recCost?'Remaining (if cheapest chosen)':'Over total budget by'}</div>
+      </div>`:''}
+      <div>
+        <div class="opt-stat-val">${ST.optionGroups.length}</div>
+        <div class="opt-stat-lbl">Option groups</div>
+      </div>
+    </div>`;
+  } else if(barEl){barEl.innerHTML='';}
+
+  if(!ST.optionGroups.length){
+    groupsEl.innerHTML='<div style="padding:2.5rem;text-align:center;color:var(--pebble);font-size:13px;line-height:1.8">No option groups yet.<br><span style="font-size:12px">Add a group below (e.g. "Akad Venue"), then add multiple alternatives to compare costs.</span></div>';
+    return;
+  }
+
+  const catLabel={akad:'🕌 Akad',resepsi:'🎊 Reception',rumah:'🏡 Home',other:'📦 Other'};
+
+  groupsEl.innerHTML=ST.optionGroups.map((g,gi)=>{
+    const items=g.items||[];
+    const recId=g.recommendedId;
+    const selId=g.selectedId;
+    const selItem=items.find(it=>it.id===selId);
+    const prices=items.map(it=>Number(it.price)).filter(p=>p>0);
+    const maxPrice=prices.length?Math.max(...prices):0;
+    const minPrice=prices.length?Math.min(...prices):0;
+
+    const itemsHtml=items.length?items.map((it,ii)=>{
+      const isRec=it.id===recId;
+      const isSel=it.id===selId;
+      const price=Number(it.price);
+      const extraVsCheap=minPrice>0&&price>minPrice?price-minPrice:0;
+      let cls='option-item';
+      if(isRec)cls+=' is-recommended';
+      if(isSel)cls+=' is-selected';
+      return `<div class="${cls}">
+        <div style="flex:1;min-width:0">
+          <div class="option-item-name">${it.name}</div>
+          <div class="opt-badges">
+            ${isRec?`<span class="badge-rec">⭐ Recommended (cheapest)</span>`:''}
+            ${isSel?`<span class="badge-sel">✓ Your choice</span>`:''}
+            ${extraVsCheap>0?`<span class="badge-over-rec">+Rp ${fmtM(extraVsCheap)} vs cheapest</span>`:''}
+            ${it.notes?`<span style="font-size:10px;color:var(--stone);font-style:italic">${it.notes}</span>`:''}
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+          <div class="option-item-price">${price?'Rp '+fmtM(price):'—'}</div>
+          <button class="btn-sm btn-sm-primary" onclick="selectOption(${gi},'${it.id}')" style="${isSel?'background:var(--clay);':''}">
+            ${isSel?'✓ Chosen':'Choose'}
+          </button>
+          <button class="btn-sm btn-sm-cancel" onclick="deleteOptionItem(${gi},${ii})">✕</button>
+        </div>
+      </div>`;
+    }).join(''):`<div style="padding:10px;font-size:12px;color:var(--pebble)">No alternatives yet — add one below.</div>`;
+
+    return `<div class="option-group-card">
+      <div class="option-group-header">
+        <div>
+          <div class="option-group-label">${g.label}</div>
+          <div class="option-group-meta">${catLabel[g.cat]||g.cat}${g.budget?` · Budget: Rp ${fmt(g.budget)}`:''} · ${items.length} option${items.length!==1?'s':''}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          ${selItem?`<span style="font-size:12px;color:var(--stone)">Selected: <b style="color:var(--clay)">${selItem.name}${selItem.price?' — Rp '+fmtM(selItem.price):''}</b></span>`:'<span style="font-size:11px;color:var(--pebble)">Nothing chosen yet</span>'}
+          <button class="del-btn" onclick="deleteOptionGroup(${gi})">✕ Remove</button>
+        </div>
+      </div>
+      ${itemsHtml}
+      <div id="oi-form-${gi}" style="margin-top:6px">
+        <button class="add-card-btn" onclick="showOptionItemForm(${gi})">+ Add alternative</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function showOptionItemForm(gi){
+  document.getElementById(`oi-form-${gi}`).innerHTML=`
+    <div class="add-card-form">
+      <input type="text" id="oi-name-${gi}" placeholder="Option name (e.g. Grand Ballroom, Rustic Garden)" onkeydown="if(event.key==='Enter')commitOptionItem(${gi})">
+      <div class="add-card-form-row">
+        <input type="number" id="oi-price-${gi}" placeholder="Price (Rp)" style="flex:1">
+        <input type="text" id="oi-notes-${gi}" placeholder="Notes (location, capacity, inclusions…)" style="flex:2;margin-left:6px">
+      </div>
+      <div class="add-card-form-btns">
+        <button class="btn-sm btn-sm-primary" onclick="commitOptionItem(${gi})">Add</button>
+        <button class="btn-sm btn-sm-cancel" onclick="renderOptions()">Cancel</button>
+      </div>
+    </div>`;
+  document.getElementById(`oi-name-${gi}`).focus();
+}
+
+function commitOptionItem(gi){
+  const nameEl=document.getElementById(`oi-name-${gi}`);if(!nameEl)return;
+  const name=nameEl.value.trim();if(!name)return;
+  const price=Number(document.getElementById(`oi-price-${gi}`).value)||0;
+  const notes=document.getElementById(`oi-notes-${gi}`).value.trim();
+  if(!Array.isArray(ST.optionGroups[gi].items))ST.optionGroups[gi].items=[];
+  ST.optionGroups[gi].items.push({id:uid(),name,price,notes});
+  pushState();
+}
+
+function selectOption(gi,itemId){
+  ST.optionGroups[gi].selectedId=itemId;
+  pushState();
+}
+
+function deleteOptionItem(gi,ii){
+  if(!confirm('Remove this option?'))return;
+  const g=ST.optionGroups[gi];
+  const removedId=g.items[ii].id;
+  g.items.splice(ii,1);
+  if(g.selectedId===removedId)g.selectedId=null;
+  pushState();
+}
+
+function addOptionGroup(){
+  const label=document.getElementById('og-label').value.trim();if(!label)return;
+  ST.optionGroups.push({
+    id:uid(),label,
+    cat:document.getElementById('og-cat').value,
+    budget:Number(document.getElementById('og-budget').value)||0,
+    items:[],selectedId:null,recommendedId:null
+  });
+  document.getElementById('og-label').value='';
+  document.getElementById('og-budget').value='';
+  pushState();
+}
+
+function deleteOptionGroup(gi){
+  if(!confirm('Remove this option group and all its alternatives?'))return;
+  ST.optionGroups.splice(gi,1);
+  pushState();
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────────────────────────
+function renderDashboard(){
+  const dsEl=document.getElementById('dash-stats');if(!dsEl)return;
+  const a=getProgress('akad'),r=getProgress('resepsi'),ru=getProgress('rumah');
+  const totalT=a.total+r.total+ru.total,doneT=a.done+r.done+ru.done;
+  const {actual:totalSpent}={actual:['akad','resepsi','rumah'].reduce((s,t)=>s+getTabBudget(t).actual,0)+ST.spends.reduce((s,x)=>s+Number(x.amount),0)};
+  const hadir=ST.guests.filter(g=>g.rsvp==='hadir').length;
+  const allTaskList=[...Object.values(ST.tasks.akad||{}),...Object.values(ST.tasks.resepsi||{}),...Object.values(ST.tasks.rumah||{})];
+  const overdueTotal=allTaskList.filter(t=>!t.done&&t.dueDate&&daysUntil(t.dueDate)<0).length;
+  dsEl.innerHTML=`
+    <div class="stat-card"><div class="s-val">${doneT}/${totalT}</div><div class="s-lbl">Tasks done</div><div class="s-bar"><div class="s-bar-fill" style="width:${totalT?Math.round(doneT/totalT*100):0}%"></div></div></div>
+    <div class="stat-card"><div class="s-val" style="${overdueTotal>0?'color:var(--alert)':''}">${overdueTotal}</div><div class="s-lbl">Overdue tasks</div></div>
+    <div class="stat-card"><div class="s-val">${ST.guests.length}</div><div class="s-lbl">Total guests</div></div>
+    <div class="stat-card"><div class="s-val">${hadir}</div><div class="s-lbl">Confirmed attending</div></div>
+    <div class="stat-card"><div class="s-val">${ST.vendors.length}</div><div class="s-lbl">Vendors listed</div></div>`;
+
+  document.getElementById('dash-progress').innerHTML=`
+    <div class="prog-wrap"><div class="prog-label"><span>🕌 Akad</span><span>${a.done}/${a.total}</span></div><div class="prog-bar"><div class="prog-fill fill-matcha" style="width:${a.total?Math.round(a.done/a.total*100):0}%"></div></div></div>
+    <div class="prog-wrap"><div class="prog-label"><span>🎊 Reception</span><span>${r.done}/${r.total}</span></div><div class="prog-bar"><div class="prog-fill fill-sand" style="width:${r.total?Math.round(r.done/r.total*100):0}%"></div></div></div>
+    <div class="prog-wrap"><div class="prog-label"><span>🏡 Home</span><span>${ru.done}/${ru.total}</span></div><div class="prog-bar"><div class="prog-fill fill-clay" style="width:${ru.total?Math.round(ru.done/ru.total*100):0}%"></div></div></div>`;
+
+  // Tasks by assignee
+  const members=getMembers();
+  const allTasks=[...Object.values(ST.tasks.akad||{}),...Object.values(ST.tasks.resepsi||{}),...Object.values(ST.tasks.rumah||{})];
+  const assigneeEl=document.getElementById('dash-assignee');
+  if(members.length){
+    const rows=members.map(m=>{
+      const mine=allTasks.filter(t=>t.assignee===m);
+      const doneMine=mine.filter(t=>t.done).length;
+      return `<div class="prog-wrap">
+        <div class="prog-label"><span>${m}</span><span>${doneMine}/${mine.length} done</span></div>
+        <div class="prog-bar"><div class="prog-fill" style="width:${mine.length?Math.round(doneMine/mine.length*100):0}%;background:var(--sand)"></div></div>
+      </div>`;
+    });
+    const unassigned=allTasks.filter(t=>!t.assignee).length;
+    assigneeEl.innerHTML=rows.join('')+(unassigned?`<div style="font-size:11px;color:var(--pebble);margin-top:4px">${unassigned} task(s) unassigned</div>`:'');
+  } else {
+    assigneeEl.innerHTML='<div style="font-size:12px;color:var(--stone)">No members yet.</div>';
+  }
+
+  const total=ST.totalBudget||0;
+  const semua=['akad','resepsi','rumah'].reduce((s,t)=>s+getTabBudget(t).actual,0)+ST.spends.reduce((s,x)=>s+Number(x.amount),0);
+  document.getElementById('dash-budget').innerHTML=`
+    <div style="margin-bottom:8px"><div style="font-size:24px;font-family:'Cormorant Garamond',serif;font-weight:300;color:var(--ink)">Rp ${fmt(semua)}</div><div style="font-size:11px;color:var(--stone)">Total spent</div></div>
+    ${total?`<div class="prog-bar" style="margin-top:8px"><div class="prog-fill fill-clay" style="width:${Math.min(100,Math.round(semua/total*100))}%"></div></div><div style="font-size:11px;color:var(--stone);margin-top:4px">${Math.round(semua/total*100)}% of budget Rp ${fmt(total)}</div>`:'<div style="font-size:12px;color:var(--stone)">No total budget set yet</div>'}`;
+
+  const belum=ST.guests.filter(g=>g.rsvp==='belum').length,tidak=ST.guests.filter(g=>g.rsvp==='tidak').length;
+  document.getElementById('dash-tamu').innerHTML=`
+    <div style="display:flex;gap:20px;flex-wrap:wrap">
+      <div><div style="font-size:24px;font-family:'Cormorant Garamond',serif;font-weight:300;color:var(--matcha)">${hadir}</div><div style="font-size:11px;color:var(--stone)">Attending</div></div>
+      <div><div style="font-size:24px;font-family:'Cormorant Garamond',serif;font-weight:300;color:var(--alert)">${tidak}</div><div style="font-size:11px;color:var(--stone)">Not attending</div></div>
+      <div><div style="font-size:24px;font-family:'Cormorant Garamond',serif;font-weight:300;color:var(--pebble)">${belum}</div><div style="font-size:11px;color:var(--stone)">Awaiting RSVP</div></div>
+    </div>`;
+}
+
+// ── RENDER ALL ────────────────────────────────────────────────────────────────
+function renderAll(){
+  updateCountdown();
+  renderSidebarWidgets();
+  renderDashboard();
+  renderBoard('akad');
+  renderBoard('resepsi');
+  renderBoard('rumah');
+  renderGuests();
+  renderVendors();
+  renderContacts();
+  renderOptions();
+  renderBudget();
+  const a=document.getElementById('akadDateTop'),r=document.getElementById('resepsiDateTop');
+  if(a&&document.activeElement!==a)a.value=ST.dates.akad||'';
+  if(r&&document.activeElement!==r)r.value=ST.dates.resepsi||'';
+}
+
+// ── SEARCH ────────────────────────────────────────────────────────────────────
+let _searchActions=[];
+function openSearch(){
+  document.getElementById('search-overlay').classList.add('open');
+  const inp=document.getElementById('search-input');
+  inp.value='';
+  document.getElementById('search-results').innerHTML='<div class="search-empty">Start typing to search everything…</div>';
+  inp.focus();
+}
+function closeSearch(){document.getElementById('search-overlay').classList.remove('open');}
+function doSearch(q){
+  const res=document.getElementById('search-results');
+  if(!q.trim()){res.innerHTML='<div class="search-empty">Start typing to search everything…</div>';_searchActions=[];return;}
+  const query=q.toLowerCase();
+  const results=[];
+  // Tasks
+  ['akad','resepsi','rumah'].forEach(tab=>{
+    getTabTasks(tab).forEach(t=>{
+      if(t.name.toLowerCase().includes(query)||(t.notes||'').toLowerCase().includes(query)){
+        const icon=tab==='akad'?'🕌':tab==='resepsi'?'🎊':'🏡';
+        const due=t.dueDate?(()=>{const d=daysUntil(t.dueDate);return d<0?` · <span style="color:var(--alert)">${Math.abs(d)}d overdue</span>`:d===0?' · <span style="color:#B45309">today</span>':d<=7?` · <span style="color:#B45309">due in ${d}d</span>`:' · due '+t.dueDate;})():'';
+        results.push({icon,name:t.name,meta:t.group+(t.assignee?' · '+t.assignee:'')+due,
+          action:()=>{closeSearch();showPage(tab,document.querySelector(`.nav-item[onclick*="${tab}"]`));}});
+      }
+    });
+  });
+  // Guests
+  ST.guests.forEach(g=>{
+    if(g.name.toLowerCase().includes(query)){
+      const lbl={hadir:'Attending',tidak:'Not Attending',belum:'Pending'}[g.rsvp];
+      results.push({icon:'👥',name:g.name,meta:g.pihak+' · '+lbl,
+        action:()=>{closeSearch();showPage('tamu',document.querySelector('.nav-item[onclick*="tamu"]'));}});
+    }
+  });
+  // Vendors
+  ST.vendors.forEach(v=>{
+    if(v.name.toLowerCase().includes(query)||(v.cat||'').toLowerCase().includes(query)){
+      const stl={booked:'Booked',nego:'Negotiating',hunting:'Searching'}[v.status]||v.status;
+      results.push({icon:'🏪',name:v.name,meta:(v.cat||'')+' · '+stl,
+        action:()=>{closeSearch();showPage('vendor',document.querySelector('.nav-item[onclick*="vendor"]'));}});
+    }
+  });
+  // Contacts
+  ST.contacts.forEach(c=>{
+    if(c.name.toLowerCase().includes(query)||(c.role||'').toLowerCase().includes(query)){
+      results.push({icon:'📋',name:c.name,meta:c.role||'',
+        action:()=>{closeSearch();showPage('contacts',document.querySelector('.nav-item[onclick*="contacts"]'));}});
+    }
+  });
+  if(!results.length){res.innerHTML=`<div class="search-empty">No results for "${q}"</div>`;_searchActions=[];return;}
+  _searchActions=results.slice(0,20).map(r=>r.action);
+  res.innerHTML=results.slice(0,20).map((r,i)=>`
+    <div class="search-result" onclick="_searchActions[${i}]()">
+      <span class="search-result-icon">${r.icon}</span>
+      <span class="search-result-name">${r.name}</span>
+      <span class="search-result-meta">${r.meta}</span>
+    </div>`).join('');
+}
+
+// ── EXPORT / IMPORT ───────────────────────────────────────────────────────────
+function exportJSON(){
+  const blob=new Blob([JSON.stringify(ST,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download='wedding-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  a.click();URL.revokeObjectURL(url);
+  showToast('Backup downloaded!');
+}
+function importJSON(){
+  const inp=document.createElement('input');
+  inp.type='file';inp.accept='.json';
+  inp.onchange=e=>{
+    const file=e.target.files[0];if(!file)return;
+    const reader=new FileReader();
+    reader.onload=ev=>{
+      try{
+        const data=JSON.parse(ev.target.result);
+        if(!confirm('This will replace all current data with the backup. Continue?'))return;
+        ST=Object.assign({tasks:{akad:{},resepsi:{},rumah:{}},dates:{akad:'',resepsi:''},guests:[],vendors:[],spends:[],contacts:[],optionGroups:[],totalBudget:0},data);
+        pushState();showToast('Data restored from backup!');
+      }catch{showToast('Invalid backup file.');}
+    };
+    reader.readAsText(file);
+  };
+  inp.click();
+}
+function exportGuestCSV(){
+  if(!ST.guests.length){showToast('No guests to export.');return;}
+  const rows=[['Name','Side','RSVP'],...ST.guests.map(g=>[g.name,g.pihak,{hadir:'Attending',tidak:'Not Attending',belum:'Pending'}[g.rsvp]||g.rsvp])];
+  const csv=rows.map(r=>r.map(c=>'"'+String(c||'').replace(/"/g,'""')+'"').join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download='guests-'+new Date().toISOString().slice(0,10)+'.csv';
+  a.click();URL.revokeObjectURL(url);
+  showToast('Guest list exported!');
+}
+
+// ── KEYBOARD SHORTCUTS ────────────────────────────────────────────────────────
+function openShortcuts(){document.getElementById('shortcuts-popup').classList.add('open');}
+function closeShortcuts(){document.getElementById('shortcuts-popup').classList.remove('open');}
+
+let _kbSeq='';let _kbTimer=null;
+document.addEventListener('keydown',e=>{
+  const tag=e.target.tagName;
+  const inInput=tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT';
+  if(e.key==='Escape'){
+    closeSearch();closeModal();closeVendorModal();closeContactModal();closeShortcuts();
+    return;
+  }
+  if(inInput)return;
+  if(e.key==='/'){e.preventDefault();openSearch();return;}
+  if(e.key==='?'){openShortcuts();return;}
+  // Two-key nav sequences (G + key)
+  _kbSeq+=e.key.toUpperCase();
+  clearTimeout(_kbTimer);
+  _kbTimer=setTimeout(()=>{_kbSeq='';},800);
+  if(_kbSeq==='GD'){showPage('dashboard',document.querySelector('.nav-item[onclick*="dashboard"]'));_kbSeq='';}
+  else if(_kbSeq==='GG'){showPage('tamu',document.querySelector('.nav-item[onclick*="tamu"]'));_kbSeq='';}
+  else if(_kbSeq==='GV'){showPage('vendor',document.querySelector('.nav-item[onclick*="vendor"]'));_kbSeq='';}
+  else if(_kbSeq==='GB'){showPage('budget',document.querySelector('.nav-item[onclick*="budget"]'));_kbSeq='';}
+});
+
+// ── BOOT ──────────────────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded',()=>{
+  const n=localStorage.getItem('wp_name');
+  const rl=localStorage.getItem('wp_role');
+  const p=localStorage.getItem('wp_partner');
+  const rm=localStorage.getItem('wp_room');
+  if(n&&rl&&rm){
+    myName=n;myRole=rl;partnerName=p||'';roomId=rm;
+    if(!firebase.apps.length)firebase.initializeApp(FB_CONFIG);
+    db=firebase.database();
+    bootApp();
+  }
+});
+</script>
+</body>
+</html>
